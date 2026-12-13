@@ -7,37 +7,53 @@
    =================================================================== */
 
 :root {
-  /* Core Academic Theme Palette */
-  --color-navy: #0F172A;                 /* Deep Navy Header & Bold Elements */
-  --color-slate-dark: #1E293B;           /* Slate Surface & Primary Headers */
-  --color-slate-medium: #334155;         /* Secondary Typography */
-  --color-slate-light: #64748B;          /* Muted Text & Labels */
-  --color-border: #E2E8F0;               /* Clean Border */
+  /* ===================================================================
+     🎨 GLOBAL COLOR PALETTE (Change colors here to affect the whole site!)
+     =================================================================== */
+  --color-navy: #0F172A;
+  /* 👈 Main Headings, Titles & Logo Color */
+  --color-slate-dark: #1E293B;
+  /* 👈 Main Body Text Color */
+  --color-slate-medium: #334155;
+  /* 👈 Subtitle & Paragraph Text Color */
+  --color-slate-light: #64748B;
+  /* 👈 Muted Text, Labels & Authors */
+  --color-border: #E2E8F0;
+  /* Border Color */
   --color-border-subtle: #F1F5F9;
-  
-  --color-bg-page: #F8FAFC;              /* Campus Light Off-White Background */
-  --color-bg-card: #FFFFFF;              /* Crisp White Card Background */
-  --color-bg-alt: #F1F5F9;               /* Subtle Section Background */
+
+  --color-bg-page: #F8FAFC;
+  /* Whole Website Background Color */
+  --color-bg-card: #FFFFFF;
+  /* Card Background Color */
+  --color-bg-alt: #F1F5F9;
 
   /* Academic Brand Accents */
-  --color-blue: #2563EB;                 /* Primary Accent (Book4u Blue) */
+  --color-blue: #2563EB;
+  /* 👈  Primary Button & Link Color */
   --color-blue-hover: #1D4ED8;
+  /* 👈  Button Hover Color */
   --color-blue-subtle: #EFF6FF;
-  --color-teal: #0D9488;                 /* Secondary Accent (Campus Community) */
+  /*     Light Blue Background / Badge Fill */
+  --color-teal: #0D9488;
+  /* 👈  Secondary Accent / Tagline Color */
   --color-teal-hover: #0F766E;
   --color-teal-subtle: #F0FDFA;
 
   /* Sharing Modes Semantic Colors */
   --mode-swap-bg: #EFF6FF;
   --mode-swap-text: #1D4ED8;
+  /* 👈 SWAP Badge Text Color */
   --mode-swap-border: #BFDBFE;
 
   --mode-giveaway-bg: #ECFDF5;
   --mode-giveaway-text: #047857;
+  /* 👈 GIVEAWAY Badge Text Color */
   --mode-giveaway-border: #A7F3D0;
 
   --mode-lending-bg: #FFFBEB;
   --mode-lending-text: #B45309;
+  /* 👈 LENDING Badge Text Color */
   --mode-lending-border: #FDE68A;
 
   /* Functional Status Colors */
@@ -47,7 +63,7 @@
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  
+
   /* Elevation Shadows */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
@@ -68,7 +84,9 @@
 /* ===================================================================
    RESET & GLOBAL BASE STYLES
    =================================================================== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -110,7 +128,10 @@ img {
   display: block;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
   font-size: inherit;
 }
@@ -184,7 +205,8 @@ button, input, select, textarea {
 /* ===================================================================
    HEADER & CAMPUS NAVIGATION
    =================================================================== */
-header.b4u-header, header.cw-header {
+header.b4u-header,
+header.cw-header {
   background-color: #FFFFFF;
   border-bottom: 1px solid var(--color-border);
   position: sticky;
@@ -193,7 +215,8 @@ header.b4u-header, header.cw-header {
   box-shadow: var(--shadow-header);
 }
 
-.b4u-header-container, .cw-header-container {
+.b4u-header-container,
+.cw-header-container {
   max-width: 1240px;
   margin: 0 auto;
   display: flex;
@@ -205,7 +228,8 @@ header.b4u-header, header.cw-header {
 }
 
 /* Brand Logo */
-.b4u-logo, .cw-logo {
+.b4u-logo,
+.cw-logo {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -213,7 +237,8 @@ header.b4u-header, header.cw-header {
   flex-shrink: 0;
 }
 
-.b4u-logo-icon, .cw-logo-icon {
+.b4u-logo-icon,
+.cw-logo-icon {
   width: 44px;
   height: 44px;
   background-color: var(--color-navy);
@@ -224,46 +249,54 @@ header.b4u-header, header.cw-header {
   border-radius: var(--radius-md);
   font-size: 1.5rem;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.651);
 }
 
-.b4u-logo-text, .cw-logo-text {
+.b4u-logo-text,
+.cw-logo-text {
   display: flex;
   flex-direction: column;
 }
 
-.b4u-logo-title, .cw-logo-title {
+.b4u-logo-title,
+.cw-logo-title {
   font-size: 1.45rem;
   font-weight: 800;
   color: var(--color-navy);
+  /* 👈 CHANGE: Header Logo "Book4u" Title Color */
   line-height: 1.1;
   letter-spacing: -0.5px;
 }
 
-.b4u-logo-tagline, .cw-logo-sub {
+.b4u-logo-tagline,
+.cw-logo-sub {
   font-size: 0.7rem;
   font-weight: 700;
   color: var(--color-teal);
+  /* 👈 CHANGE: Logo Subtitle "CAMPUS EXCHANGE" Color */
   text-transform: uppercase;
   letter-spacing: 0.6px;
   margin-top: 2px;
 }
 
 /* Header Search */
-.b4u-search-wrapper, .cw-search-wrapper {
+.b4u-search-wrapper,
+.cw-search-wrapper {
   flex: 1;
   max-width: 520px;
   position: relative;
 }
 
-.b4u-search-form, .cw-search-form {
+.b4u-search-form,
+.cw-search-form {
   position: relative;
   width: 100%;
   display: flex;
   align-items: center;
 }
 
-.b4u-search-input, .cw-search-input {
+.b4u-search-input,
+.cw-search-input {
   width: 100%;
   height: 44px;
   padding: 0 3rem 0 1.25rem;
@@ -276,13 +309,15 @@ header.b4u-header, header.cw-header {
   transition: all var(--trans-fast);
 }
 
-.b4u-search-input:focus, .cw-search-input:focus {
+.b4u-search-input:focus,
+.cw-search-input:focus {
   background-color: #FFFFFF;
   border-color: var(--color-blue);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-.b4u-search-btn, .cw-search-btn {
+.b4u-search-btn,
+.cw-search-btn {
   position: absolute;
   right: 6px;
   top: 50%;
@@ -300,20 +335,24 @@ header.b4u-header, header.cw-header {
   transition: all var(--trans-fast);
 }
 
-.b4u-search-btn:hover, .cw-search-btn:hover {
+.b4u-search-btn:hover,
+.cw-search-btn:hover {
   color: var(--color-blue);
   background-color: var(--color-blue-subtle);
 }
 
 /* Header Actions */
-.b4u-header-actions, .cw-header-actions, .nav-actions {
+.b4u-header-actions,
+.cw-header-actions,
+.nav-actions {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-shrink: 0;
 }
 
-.b4u-action-btn, .cw-action-item {
+.b4u-action-btn,
+.cw-action-item {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -327,7 +366,8 @@ header.b4u-header, header.cw-header {
   position: relative;
 }
 
-.b4u-action-btn:hover, .cw-action-item:hover {
+.b4u-action-btn:hover,
+.cw-action-item:hover {
   background-color: var(--color-bg-page);
   color: var(--color-blue);
 }
@@ -337,7 +377,8 @@ header.b4u-header, header.cw-header {
   background-color: var(--color-blue-subtle);
 }
 
-.b4u-badge, .cw-badge {
+.b4u-badge,
+.cw-badge {
   background-color: var(--color-blue);
   color: #FFFFFF;
   font-size: 0.7rem;
@@ -350,24 +391,28 @@ header.b4u-header, header.cw-header {
 }
 
 /* Navigation Sub-bar */
-nav.b4u-nav-bar, nav.cw-nav-bar {
+nav.b4u-nav-bar,
+nav.cw-nav-bar {
   background-color: #FFFFFF;
   border-top: 1px solid var(--color-border-subtle);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
+nav.b4u-nav-bar::-webkit-scrollbar,
+nav.cw-nav-bar::-webkit-scrollbar {
   display: none;
 }
 
-.b4u-nav-container, .cw-nav-container {
+.b4u-nav-container,
+.cw-nav-container {
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
 
-.b4u-nav-list, .cw-nav-list {
+.b4u-nav-list,
+.cw-nav-list {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -376,14 +421,17 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   padding: 0;
 }
 
-.b4u-nav-item, .cw-nav-item {
+.b4u-nav-item,
+.cw-nav-item {
   white-space: nowrap;
 }
 
-.b4u-nav-link, .cw-nav-link {
+.b4u-nav-link,
+.cw-nav-link {
   display: inline-block;
   padding: 0.65rem 0.85rem;
   color: var(--color-slate-medium);
+  /* 👈 CHANGE: Navigation Menu Link Color (Home, Explore, etc.) */
   font-size: 0.88rem;
   font-weight: 600;
   border-bottom: 2px solid transparent;
@@ -391,20 +439,25 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   text-decoration: none;
 }
 
-.b4u-nav-link:hover, .cw-nav-link:hover {
+.b4u-nav-link:hover,
+.cw-nav-link:hover {
   color: var(--color-blue);
+  /* 👈 CHANGE: Navigation Link Color on Hover */
   border-bottom-color: var(--color-blue);
 }
 
-.b4u-nav-link.active, .cw-nav-link.active {
+.b4u-nav-link.active,
+.cw-nav-link.active {
   color: var(--color-blue);
+  /* 👈 CHANGE: Active Navigation Link Color */
   border-bottom-color: var(--color-blue);
 }
 
 /* ===================================================================
    BUTTONS & BADGES
    =================================================================== */
-.btn, .cw-btn {
+.btn,
+.cw-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -420,14 +473,22 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   white-space: nowrap;
 }
 
-.btn-primary, .cw-btn-primary {
+.btn-primary,
+.cw-btn-primary {
   background-color: var(--color-blue);
+  /* 👈 CHANGE: Primary Button Background Color */
+  color: #FFFFFF;
+  /* 👈 CHANGE: Primary Button Text Color */
+}
+
+.btn-primary:hover,
+.cw-btn-primary:hover {
+  background-color: var(--color-blue-hover);
+  /* 👈 CHANGE: Primary Button Hover Background */
   color: #FFFFFF;
 }
 
-.btn-primary:hover, .cw-btn-primary:hover {
-  background-color: var(--color-blue-hover);
-  color: #FFFFFF;
+color: #FFFFFF;
 }
 
 .btn-navy {
@@ -440,13 +501,15 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   color: #FFFFFF;
 }
 
-.btn-outline, .cw-btn-outline {
+.btn-outline,
+.cw-btn-outline {
   background-color: transparent;
   border-color: var(--color-border);
   color: var(--color-slate-dark);
 }
 
-.btn-outline:hover, .cw-btn-outline:hover {
+.btn-outline:hover,
+.cw-btn-outline:hover {
   border-color: var(--color-slate-dark);
   background-color: var(--color-bg-page);
 }
@@ -469,7 +532,8 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
 }
 
 /* Semantic Badges */
-.b4u-mode-badge, .mode-badge {
+.b4u-mode-badge,
+.mode-badge {
   display: inline-block;
   font-size: 0.72rem;
   font-weight: 700;
@@ -480,19 +544,22 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   line-height: 1;
 }
 
-.mode-swap, .b4u-panel-swap {
+.mode-swap,
+.b4u-panel-swap {
   background-color: var(--mode-swap-bg);
   color: var(--mode-swap-text);
   border: 1px solid var(--mode-swap-border);
 }
 
-.mode-giveaway, .b4u-panel-giveaway {
+.mode-giveaway,
+.b4u-panel-giveaway {
   background-color: var(--mode-giveaway-bg);
   color: var(--mode-giveaway-text);
   border: 1px solid var(--mode-giveaway-border);
 }
 
-.mode-lending, .b4u-panel-lending {
+.mode-lending,
+.b4u-panel-lending {
   background-color: var(--mode-lending-bg);
   color: var(--mode-lending-text);
   border: 1px solid var(--mode-lending-border);
@@ -531,6 +598,7 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   gap: 0.5rem;
   background-color: var(--color-blue-subtle);
   color: var(--color-blue);
+  /* 👈 CHANGE: Hero Top Pill Badge Text Color */
   border: 1px solid var(--mode-swap-border);
   padding: 0.4rem 1rem;
   border-radius: var(--radius-pill);
@@ -543,7 +611,8 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   font-size: 3.2rem;
   font-weight: 800;
   line-height: 1.15;
-  color: var(--color-navy);
+  color: #1d0a01;
+  /* 👈 CHANGE: Hero Big Heading ("Pass Books Forward...") Color */
   letter-spacing: -1px;
   margin-bottom: 1.25rem;
 }
@@ -551,6 +620,7 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
 .b4u-hero-desc {
   font-size: 1.2rem;
   color: var(--color-slate-medium);
+  /* 👈 CHANGE: Hero Paragraph Description Color */
   line-height: 1.6;
   margin-bottom: 2rem;
   max-width: 720px;
@@ -574,6 +644,7 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   gap: 2rem;
   font-size: 0.85rem;
   color: var(--color-slate-light);
+  /* 👈 CHANGE: Hero Trust Badges Text Color */
   font-weight: 600;
   border-top: 1px solid var(--color-border);
   padding-top: 2rem;
@@ -599,12 +670,14 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   font-size: 1.85rem;
   font-weight: 800;
   color: var(--color-navy);
+  /* 👈 CHANGE: Section Headings ("Recently Added", etc.) Color */
   letter-spacing: -0.5px;
 }
 
 .b4u-section-subtitle {
   font-size: 0.95rem;
   color: var(--color-slate-light);
+  /* 👈 CHANGE: Section Subtitle Color */
   margin-top: 0.25rem;
 }
 
@@ -641,9 +714,17 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   height: 4px;
 }
 
-.card-swap::before { background-color: var(--color-blue); }
-.card-giveaway::before { background-color: var(--color-teal); }
-.card-lending::before { background-color: var(--color-warning); }
+.card-swap::before {
+  background-color: var(--color-blue);
+}
+
+.card-giveaway::before {
+  background-color: var(--color-teal);
+}
+
+.card-lending::before {
+  background-color: var(--color-warning);
+}
 
 .mode-card-icon {
   width: 52px;
@@ -656,9 +737,17 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   margin-bottom: 1.25rem;
 }
 
-.card-swap .mode-card-icon { background-color: var(--mode-swap-bg); }
-.card-giveaway .mode-card-icon { background-color: var(--mode-giveaway-bg); }
-.card-lending .mode-card-icon { background-color: var(--mode-lending-bg); }
+.card-swap .mode-card-icon {
+  background-color: var(--mode-swap-bg);
+}
+
+.card-giveaway .mode-card-icon {
+  background-color: var(--mode-giveaway-bg);
+}
+
+.card-lending .mode-card-icon {
+  background-color: var(--mode-lending-bg);
+}
 
 .mode-card-title {
   font-size: 1.35rem;
@@ -686,7 +775,8 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
 /* ===================================================================
    BOOK GRID & BOOK CARDS (CAMPUS DISCOVERY - SQUARE 1:1 LAYOUT)
    =================================================================== */
-.b4u-book-grid, .cw-product-grid {
+.b4u-book-grid,
+.cw-product-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
@@ -695,7 +785,9 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
 
 /* Tablet: 2 cards per row */
 @media (max-width: 900px) and (min-width: 601px) {
-  .b4u-book-grid, .cw-product-grid {
+
+  .b4u-book-grid,
+  .cw-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
   }
@@ -703,7 +795,9 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
 
 /* Mobile: 1 card per row */
 @media (max-width: 600px) {
-  .b4u-book-grid, .cw-product-grid {
+
+  .b4u-book-grid,
+  .cw-product-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
     max-width: 380px;
@@ -711,7 +805,8 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   }
 }
 
-.b4u-book-card, .book-card-cw {
+.b4u-book-card,
+.book-card-cw {
   background-color: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: 10px;
@@ -725,13 +820,15 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 
-.b4u-book-card:hover, .book-card-cw:hover {
+.b4u-book-card:hover,
+.book-card-cw:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   border-color: #CBD5E1;
 }
 
-.b4u-card-media, .cw-card-image-wrap {
+.b4u-card-media,
+.cw-card-image-wrap {
   position: relative;
   width: 100%;
   flex: 1 1 58%;
@@ -754,7 +851,8 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   text-decoration: none;
 }
 
-.b4u-card-img, .cw-card-img {
+.b4u-card-img,
+.cw-card-img {
   max-width: 100%;
   max-height: 100%;
   width: auto;
@@ -780,7 +878,9 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   font-size: 0.68rem;
 }
 
-.b4u-save-btn, .b4u-wishlist-btn, .cw-heart-btn {
+.b4u-save-btn,
+.b4u-wishlist-btn,
+.cw-heart-btn {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -799,7 +899,9 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
 }
 
-.b4u-save-btn:hover, .b4u-wishlist-btn:hover, .cw-heart-btn:hover {
+.b4u-save-btn:hover,
+.b4u-wishlist-btn:hover,
+.cw-heart-btn:hover {
   background: #FFFFFF;
   color: #DC2626;
   border-color: #FCA5A5;
@@ -807,18 +909,21 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   box-shadow: 0 4px 8px rgba(220, 38, 38, 0.16);
 }
 
-.b4u-save-btn.active, .b4u-wishlist-btn.active {
+.b4u-save-btn.active,
+.b4u-wishlist-btn.active {
   color: #DC2626;
   background: #FFFFFF;
   border-color: #FECACA;
 }
 
-.b4u-save-btn.active svg, .b4u-wishlist-btn.active svg {
+.b4u-save-btn.active svg,
+.b4u-wishlist-btn.active svg {
   fill: #DC2626;
   stroke: #DC2626;
 }
 
-.b4u-card-body, .cw-card-info {
+.b4u-card-body,
+.cw-card-info {
   padding: 0.5rem 0.75rem 0.65rem 0.75rem;
   display: flex;
   flex-direction: column;
@@ -871,11 +976,13 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   white-space: nowrap;
 }
 
-.b4u-card-title, .cw-card-title {
+.b4u-card-title,
+.cw-card-title {
   font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--color-navy);
+  /* 👈 CHANGE: Book Card Title Text Color */
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -890,11 +997,14 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
 
 .b4u-card-title a:hover {
   color: var(--color-blue);
+  /* 👈 CHANGE: Book Card Title Hover Color */
 }
 
-.b4u-card-author, .cw-card-author {
+.b4u-card-author,
+.cw-card-author {
   font-size: 0.78rem;
   color: var(--color-slate-light);
+  /* 👈 CHANGE: Book Card Author Name Color */
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -960,6 +1070,8 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   background: var(--color-blue);
   color: #FFFFFF;
 }
+
+.b4u-btn-details {
   padding: 0.45rem 0.75rem;
   font-size: 0.82rem;
   font-weight: 600;
@@ -1242,7 +1354,8 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
   margin-bottom: 2rem;
 }
 
-.b4u-specs-card, .b4u-desc-card {
+.b4u-specs-card,
+.b4u-desc-card {
   background-color: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -1287,70 +1400,85 @@ nav.b4u-nav-bar::-webkit-scrollbar, nav.cw-nav-bar::-webkit-scrollbar {
 /* ===================================================================
    CAMPUS FOOTER
    =================================================================== */
-footer.b4u-footer, footer.cw-footer {
+footer.b4u-footer,
+footer.cw-footer {
   background-color: var(--color-navy);
   color: #E2E8F0;
   margin-top: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.b4u-footer-container, .cw-footer-container {
+.b4u-footer-container,
+.cw-footer-container {
   max-width: 1240px;
   margin: 0 auto;
   padding: 4rem 1.5rem 2rem 1.5rem;
 }
 
-.b4u-footer-grid, .cw-footer-grid {
+.b4u-footer-grid,
+.cw-footer-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   gap: 3rem;
   margin-bottom: 3rem;
 }
 
-.b4u-footer-desc, .cw-footer-desc {
+.b4u-footer-desc,
+.cw-footer-desc {
   font-size: 0.9rem;
   color: #94A3B8;
+  /* 👈 CHANGE: Footer Description Text Color */
   line-height: 1.6;
   max-width: 400px;
 }
 
-.b4u-footer-heading, .cw-footer-title {
+.b4u-footer-heading,
+.cw-footer-title {
   font-size: 1rem;
   font-weight: 700;
   color: #FFFFFF;
+  /* 👈 CHANGE: Footer Column Headings Color */
   margin-bottom: 1.25rem;
 }
 
-.b4u-footer-links, .cw-footer-links {
+.b4u-footer-links,
+.cw-footer-links {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
 }
 
-.b4u-footer-links a, .cw-footer-links a {
+.b4u-footer-links a,
+.cw-footer-links a {
   color: #94A3B8;
+  /* 👈 CHANGE: Footer Links Color */
   font-size: 0.9rem;
   text-decoration: none;
   transition: color var(--trans-fast);
 }
 
-.b4u-footer-links a:hover, .cw-footer-links a:hover {
+.b4u-footer-links a:hover,
+.cw-footer-links a:hover {
   color: #FFFFFF;
+  /* 👈 CHANGE: Footer Links Hover Color */
 }
 
-.b4u-footer-bottom, .cw-footer-bottom {
+.b4u-footer-bottom,
+.cw-footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: 2rem;
   font-size: 0.85rem;
   color: #64748B;
+  /* 👈 CHANGE: Footer Copyright Text Color */
   text-align: center;
 }
 
 /* ===================================================================
    BREADCRUMBS & EMPTY STATES
    =================================================================== */
-.b4u-breadcrumbs, .cw-breadcrumbs {
+.b4u-breadcrumbs,
+.cw-breadcrumbs {
   font-size: 0.85rem;
   color: var(--color-slate-light);
   margin-bottom: 1.5rem;
@@ -1397,7 +1525,8 @@ footer.b4u-footer, footer.cw-footer {
 /* ===================================================================
    TOAST NOTIFICATIONS
    =================================================================== */
-.b4u-toast-container, .cw-toast-container {
+.b4u-toast-container,
+.cw-toast-container {
   position: fixed;
   bottom: 24px;
   right: 24px;
@@ -1407,7 +1536,8 @@ footer.b4u-footer, footer.cw-footer {
   gap: 10px;
 }
 
-.b4u-toast, .cw-toast {
+.b4u-toast,
+.cw-toast {
   background-color: var(--color-navy);
   color: #FFFFFF;
   padding: 0.85rem 1.25rem;
@@ -1423,12 +1553,14 @@ footer.b4u-footer, footer.cw-footer {
   transition: all var(--trans-smooth);
 }
 
-.b4u-toast-show, .cw-toast-show {
+.b4u-toast-show,
+.cw-toast-show {
   transform: translateY(0);
   opacity: 1;
 }
 
-.b4u-toast-close, .cw-toast-close {
+.b4u-toast-close,
+.cw-toast-close {
   background: none;
   border: none;
   color: #94A3B8;
@@ -1526,12 +1658,15 @@ footer.b4u-footer, footer.cw-footer {
 }
 
 @media (max-width: 768px) {
-  .b4u-header-container, .cw-header-container {
+
+  .b4u-header-container,
+  .cw-header-container {
     flex-wrap: wrap;
     gap: 0.75rem;
   }
 
-  .b4u-search-wrapper, .cw-search-wrapper {
+  .b4u-search-wrapper,
+  .cw-search-wrapper {
     order: 3;
     max-width: 100%;
     width: 100%;
@@ -1545,7 +1680,8 @@ footer.b4u-footer, footer.cw-footer {
     grid-template-columns: 1fr;
   }
 
-  .b4u-footer-grid, .cw-footer-grid {
+  .b4u-footer-grid,
+  .cw-footer-grid {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
@@ -1974,13 +2110,14 @@ footer.b4u-footer, footer.cw-footer {
   .request-card {
     grid-template-columns: 80px 1fr;
   }
+
   .request-card-actions {
     grid-column: 1 / -1;
     flex-direction: row;
     flex-wrap: wrap;
   }
+
   .dual-confirmation-grid {
     grid-template-columns: 1fr;
   }
 }
-

@@ -76,6 +76,11 @@ backend/target/
 
 # Temporary / scratch files
 scratch/
+tomcat-temp/
+*.mv.db
+*.trace.db
+*.h2.db
+hs_err_pid*.log
 *.tmp
 *.bak
 *.swp

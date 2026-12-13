@@ -1,6 +1,6 @@
 # Book4u — Development Roadmap
 
-This roadmap establishes the phased engineering lifecycle for the Book4u campus book exchange platform.
+This roadmap tracks the engineering milestones for the **Book4u** campus peer-to-peer book exchange platform.
 
 ---
 
@@ -8,90 +8,44 @@ This roadmap establishes the phased engineering lifecycle for the Book4u campus 
 
 ```mermaid
 flowchart LR
-    P1["Phase 1: Foundation & Setup"] --> P2["Phase 2: Database & JDBC Repositories"]
-    P2 --> P3["Phase 3: Auth & Security"]
-    P3 --> P4["Phase 4: Book Listings & Modes"]
-    P4 --> P5["Phase 5: Exchange State Machine"]
-    P5 --> P6["Phase 6: Smart Match & Reputation"]
-    P6 --> P7["Phase 7: Book Passport"]
-    P7 --> P8["Phase 8: Pilot & Deployment"]
+    P1["Phase 1: Core Architecture & DB"] --> P2["Phase 2: Auth & PBKDF2 Security"]
+    P2 --> P3["Phase 3: Catalog, Covers & Search"]
+    P3 --> P4["Phase 4: Exchange & Handover Lifecycle"]
+    P4 --> P5["Phase 5: Concurrency, Reviews & CLI"]
+    P5 --> P6["Phase 6: Cloud & Campus Pilot"]
 ```
 
 ---
 
 ## Phase Breakdown
 
-### Phase 1: Foundation & Setup *(Current Phase)*
-- [x] Establish monorepo structure (`frontend/`, `backend/`, `database/`, `docs/`).
-- [x] Initialize React frontend with Vite, React Router, Axios, and clean layout placeholder.
-- [x] Initialize Spring Boot 3.x backend on Java 21 with Spring JDBC and Web starters.
-- [x] Configure environment variables and credentials protection (`.env.example`, `.gitignore`).
-- [x] Implement `/api/health` diagnostic endpoint and configure local CORS policies.
-- [x] Deliver initial schema DDL (`database/schema.sql`) and architectural documentation.
+### Phase 1: Core Architecture & Database Foundation *(Completed)*
+- [x] Establish Maven project structure (`Java 21`, Jakarta Servlet 6.0, Apache Tomcat 10.1, MySQL 8).
+- [x] Implement `DBConnection` with cloud/local credential resolution and URL credential redaction.
+- [x] Implement production-safe non-destructive `DatabaseInitializer` (`schema_init.sql`).
+- [x] Implement `/api/health`, `/api/health/live`, and `/api/health/ready` diagnostic endpoints.
 
----
+### Phase 2: Student Authentication & Security Hardening *(Completed)*
+- [x] PBKDF2WithHmacSHA256 salted password hashing and constant-time verification (`PasswordUtil`).
+- [x] Registration, login (with session fixation defense), logout, and profile management (`AuthServlet`, `ProfileServlet`, `UserServlet`).
+- [x] `AuthenticationFilter` with Origin-based CSRF protection and `SecurityConfigListener` (`HttpOnly`, `SameSite=Lax`, dynamic `Secure`).
 
-### Phase 2: Database Execution & Spring JDBC Data Access Layer
-- [ ] Execute MySQL 8.x DDL on local/staging database instance.
-- [ ] Implement core domain models (`Student`, `BookListing`, `ExchangeRequest`, `BookPassport`).
-- [ ] Implement Spring `RowMapper<T>` classes for all domain entities.
-- [ ] Build parameterized SQL repositories using `JdbcTemplate` and `NamedParameterJdbcTemplate`:
-  - `StudentRepository`
-  - `BookListingRepository`
-  - `ExchangeRequestRepository`
-  - `BookPassportRepository`
-- [ ] Unit and integration tests for all JDBC repositories with H2/Testcontainers.
+### Phase 3: Textbook Catalog, Cover Resolution & Discovery *(Completed)*
+- [x] Book listing CRUD with strict ownership authorization (`BookService`, `BookServlet`).
+- [x] 5-tier `BookCoverResolver` (local assets, Open Library Covers API by ISBN-13/10, curated academic catalog).
+- [x] Multi-criteria search and filtering (keyword, title, author, ISBN, subject, department, course code, condition, sharing mode, campus) with pagination and LIKE wildcard escaping.
 
----
+### Phase 4: Exchange Request Workflow & Dual Confirmation *(Completed)*
+- [x] `SWAP`, `GIVEAWAY`, and `LENDING` request validation and automatic competing-request rejection.
+- [x] Dual-confirmation physical handover, atomic ownership transfer (`SWAP`/`GIVEAWAY`), loan due-date tracking & dual-confirmed return (`LENDING`), and pre-handover cancellation.
 
-### Phase 3: Campus Authentication & Spring Security
-- [ ] University email domain verification (`@*.edu` / `@campus.edu`).
-- [ ] Spring Security configuration with stateless JWT authentication.
-- [ ] Password hashing using BCrypt.
-- [ ] Registration, Login, and Student Profile endpoints.
-- [ ] Frontend Authentication Context, Protected Routes, and JWT Axios interceptors.
+### Phase 5: Concurrency Safety, Peer Reviews & Console CLI *(Completed)*
+- [x] Canonical lock ordering (`SELECT ... FOR UPDATE`) to eliminate AB-BA swap deadlocks.
+- [x] Post-exchange peer reviews (`Review`, `ReviewDAO`, `ReviewService`, `ReviewServlet`).
+- [x] Interactive terminal client (`Book4uConsole`) launched via `.\mvnw.cmd compile exec:java -Pconsole`.
+- [x] 190+ JUnit 5 + H2 integration, validation, security, and concurrency tests.
 
----
-
-### Phase 4: Book Listings & Multi-Mode Operations
-- [ ] Book listing creation, editing, and archiving endpoints.
-- [ ] Strict mode enforcement:
-  - `SWAP`: swap book preferences validation.
-  - `GIVEAWAY`: zero-return terms.
-  - `LENDING`: maximum lending duration and return date validation.
-- [ ] Course code and department categorization.
-- [ ] Search, filter, and pagination by mode, department, course, and condition.
-- [ ] Responsive Frontend Book Marketplace & detail views.
-
----
-
-### Phase 5: Exchange Request State Machine & Handover
-- [ ] State-machine workflow for requests:
-  `PENDING -> ACCEPTED / REJECTED -> HANDOVER_SCHEDULED -> COMPLETED -> RETURNED (Lending)`
-- [ ] Campus handover scheduler (date/time, campus meeting point).
-- [ ] Handover confirmation mechanism (dual student confirmation).
-- [ ] Automated reminders for lending return dates.
-
----
-
-### Phase 6: Smart Match Recommendation & Student Trust
-- [ ] Direct Swap Match algorithm: pairs Student A (wants book X, has book Y) with Student B (wants book Y, has book X).
-- [ ] Three-way circular swap resolution engine.
-- [ ] Post-exchange mutual review system (1–5 stars, feedback tags).
-- [ ] Student reputation scoring calculation.
-
----
-
-### Phase 7: Digital "Book Passport" & Reader Journey
-- [ ] Automatic passport history entry creation upon handover completion.
-- [ ] Book journey timeline visualization on frontend.
-- [ ] Reader note and marginalia passing system between student custodians.
-- [ ] Campus reading legacy badges.
-
----
-
-### Phase 8: Admin Dashboard, Analytics & Campus Launch
-- [ ] Campus admin oversight panel for flagged listings and reports.
-- [ ] Environmental savings metrics (paper saved, academic money preserved).
-- [ ] Production containerization (Docker, Docker Compose).
-- [ ] Campus pilot launch across pilot faculties.
+### Phase 6: Future Enhancements *(Planned)*
+- [ ] Campus institutional SSO / email domain verification hooks.
+- [ ] Direct and circular multi-way SWAP match recommendations.
+- [ ] Digital Book Passport reading history timeline and automated overdue reminders.
