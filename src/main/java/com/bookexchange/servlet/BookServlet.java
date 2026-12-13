@@ -79,6 +79,7 @@ public class BookServlet extends HttpServlet {
         }
         String condition = req.getParameter("condition");
         String mode = req.getParameter("mode");
+        String campus = req.getParameter("campus");
         String status = req.getParameter("status");
         String excludeSelfParam = req.getParameter("excludeSelf");
         String pageParam = req.getParameter("page");
@@ -193,8 +194,8 @@ public class BookServlet extends HttpServlet {
             JsonObject res = new JsonObject();
             res.addProperty("success", true);
             if (isPaginated) {
-                int totalCount = bookService.countBooks(query, title, author, isbn, subject, department, courseCode, condition, mode, excludeOwnerId);
-                List<Book> books = bookService.searchAndFilterBooks(query, title, author, isbn, subject, department, courseCode, condition, mode, excludeOwnerId, offset, limit);
+                int totalCount = bookService.countBooks(query, title, author, isbn, subject, department, courseCode, condition, mode, campus, excludeOwnerId);
+                List<Book> books = bookService.searchAndFilterBooks(query, title, author, isbn, subject, department, courseCode, condition, mode, campus, excludeOwnerId, offset, limit);
                 int totalPages = totalCount > 0 ? (int) Math.ceil((double) totalCount / limit) : 0;
                 res.add("books", gson.toJsonTree(books));
                 res.addProperty("count", books.size());
@@ -203,7 +204,7 @@ public class BookServlet extends HttpServlet {
                 res.addProperty("pageSize", limit);
                 res.addProperty("totalPages", totalPages);
             } else {
-                List<Book> books = bookService.searchAndFilterBooks(query, title, author, isbn, subject, department, courseCode, condition, mode, excludeOwnerId, 0, 0);
+                List<Book> books = bookService.searchAndFilterBooks(query, title, author, isbn, subject, department, courseCode, condition, mode, campus, excludeOwnerId, 0, 0);
                 res.add("books", gson.toJsonTree(books));
                 res.addProperty("count", books.size());
             }

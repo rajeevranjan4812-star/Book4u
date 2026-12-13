@@ -161,6 +161,17 @@ public class BookService {
     }
 
     /**
+     * Enhanced dynamic search and multi-criteria filter including campus filter.
+     */
+    public List<Book> searchAndFilterBooks(String query, String title, String author, String isbn,
+                                           String subject, String department, String courseCode,
+                                           String condition, String mode, String campus, Long excludeOwnerId,
+                                           int offset, int limit) throws SQLException {
+        return bookDAO.searchAndFilter(query, title, author, isbn, subject, department, courseCode,
+                condition, mode, campus, excludeOwnerId, offset, limit);
+    }
+
+    /**
      * Total count of available books matching search and filter criteria.
      */
     public int countBooks(String query, String subject, String condition, String mode, Long excludeOwnerId)
@@ -176,6 +187,23 @@ public class BookService {
                           String condition, String mode, Long excludeOwnerId) throws SQLException {
         return bookDAO.countSearchAndFilter(query, title, author, isbn, subject, department, courseCode,
                 condition, mode, excludeOwnerId);
+    }
+
+    /**
+     * Total count of available books matching enhanced search and filter criteria including campus.
+     */
+    public int countBooks(String query, String title, String author, String isbn,
+                          String subject, String department, String courseCode,
+                          String condition, String mode, String campus, Long excludeOwnerId) throws SQLException {
+        return bookDAO.countSearchAndFilter(query, title, author, isbn, subject, department, courseCode,
+                condition, mode, campus, excludeOwnerId);
+    }
+
+    /**
+     * Filter books specifically by campus branch.
+     */
+    public List<Book> filterBooksByCampus(String campus, Long excludeOwnerId) throws SQLException {
+        return searchAndFilterBooks(null, null, null, null, null, null, null, null, null, campus, excludeOwnerId, 0, 0);
     }
 
     /**

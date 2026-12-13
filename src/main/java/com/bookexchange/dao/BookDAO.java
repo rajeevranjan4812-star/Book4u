@@ -9,18 +9,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ============================================================================
  * BookDAO (Data Access Object) - High Performance JDBC Data Access
  * ============================================================================
  * Encapsulates all raw JDBC operations for the 'books' database table.
  * Demonstrates:
  * 1. Safe PreparedStatement parameterized queries (preventing SQL injection).
- * 2. Optimized multi-criteria filtering using indexed columns (status, created_at, isbn).
+ * 2. Optimized multi-criteria filtering using indexed columns (status,
+ * created_at, isbn).
  * 3. Fast pagination support via LIMIT and OFFSET.
  * 4. Lightweight COUNT(*) queries without redundant table joins.
  * 5. Connection propagation support for transactional execution.
  * 6. Short-circuit point lookups with LIMIT 1 and SELECT 1 existence probes.
- * ============================================================================
  */
 public class BookDAO {
 
@@ -29,21 +28,23 @@ public class BookDAO {
      * Optionally excludes the currently logged-in student's own books.
      *
      * @param excludeOwnerId Student ID to exclude (or null to include all)
-     * @param offset Starting record index (0-based)
-     * @param limit Maximum rows to return (0 or negative for all)
+     * @param offset         Starting record index (0-based)
+     * @param limit          Maximum rows to return (0 or negative for all)
      * @return List of available books
      * @throws SQLException On database error
      */
     public List<Book> findAllAvailable(Long excludeOwnerId, int offset, int limit) throws SQLException {
         List<Book> bookList = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, " +
-                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, " +
-                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at " +
-                "FROM books b " +
-                "JOIN students s ON b.owner_id = s.id " +
-                "WHERE b.status = 'AVAILABLE' "
-        );
+                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
+                        +
+                        "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
+                        +
+                        "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
+                        +
+                        "FROM books b " +
+                        "JOIN students s ON b.owner_id = s.id " +
+                        "WHERE b.status = 'AVAILABLE' ");
 
         if (excludeOwnerId != null) {
             sql.append("AND b.owner_id <> ? ");
@@ -55,7 +56,7 @@ public class BookDAO {
         }
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
             int paramIndex = 1;
             if (excludeOwnerId != null) {
@@ -90,7 +91,8 @@ public class BookDAO {
     }
 
     /**
-     * Counts all available books without redundant table joins for maximum query efficiency.
+     * Counts all available books without redundant table joins for maximum query
+     * efficiency.
      */
     public int countAllAvailable(Long excludeOwnerId) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM books b WHERE b.status = 'AVAILABLE' ");
@@ -99,7 +101,7 @@ public class BookDAO {
         }
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
             if (excludeOwnerId != null) {
                 stmt.setLong(1, excludeOwnerId);
@@ -119,12 +121,15 @@ public class BookDAO {
      * Uses LIMIT 1 to signal early termination to the query planner.
      */
     public Book findById(Connection conn, Long id) throws SQLException {
-        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, " +
-                     "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, " +
-                     "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at " +
-                     "FROM books b " +
-                     "JOIN students s ON b.owner_id = s.id " +
-                     "WHERE b.id = ? LIMIT 1";
+        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
+                +
+                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
+                +
+                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
+                +
+                "FROM books b " +
+                "JOIN students s ON b.owner_id = s.id " +
+                "WHERE b.id = ? LIMIT 1";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
@@ -149,23 +154,25 @@ public class BookDAO {
     /**
      * Retrieves books uploaded by a specific student with optional pagination.
      *
-     * @param ownerId The student's ID
+     * @param ownerId      The student's ID
      * @param statusFilter Optional status filter (or null/"ALL" for all statuses)
-     * @param offset Starting row offset
-     * @param limit Max rows (0 or negative for all)
+     * @param offset       Starting row offset
+     * @param limit        Max rows (0 or negative for all)
      * @return List of student's own books
      * @throws SQLException On database error
      */
     public List<Book> findByOwnerId(Long ownerId, String statusFilter, int offset, int limit) throws SQLException {
         List<Book> bookList = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, " +
-                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, " +
-                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at " +
-                "FROM books b " +
-                "JOIN students s ON b.owner_id = s.id " +
-                "WHERE b.owner_id = ? "
-        );
+                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
+                        +
+                        "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
+                        +
+                        "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
+                        +
+                        "FROM books b " +
+                        "JOIN students s ON b.owner_id = s.id " +
+                        "WHERE b.owner_id = ? ");
 
         boolean hasStatus = statusFilter != null && !statusFilter.isBlank() && !"ALL".equalsIgnoreCase(statusFilter);
         if (hasStatus) {
@@ -178,7 +185,7 @@ public class BookDAO {
         }
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
             int paramIndex = 1;
             stmt.setLong(paramIndex++, ownerId);
@@ -217,7 +224,7 @@ public class BookDAO {
         }
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
             stmt.setLong(1, ownerId);
             if (hasStatus) {
@@ -234,41 +241,59 @@ public class BookDAO {
     }
 
     /**
-     * Performs dynamic, parameterized search and multi-criteria filtering on available books with pagination.
-     * Supports title, author, ISBN, course code, department, subject, condition, and sharing mode.
+     * Performs dynamic, parameterized search and multi-criteria filtering on
+     * available books with pagination.
+     * Supports title, author, ISBN, course code, department, subject, condition,
+     * and sharing mode.
      *
-     * @param query General search keyword
-     * @param title Title filter
-     * @param author Author filter
-     * @param isbn ISBN filter
-     * @param subject Academic subject filter
-     * @param department Student department filter
-     * @param courseCode Course code filter
-     * @param condition Condition grade filter
-     * @param mode Sharing mode filter
-     * @param excludeOwnerId Current logged-in student to exclude from explore results
-     * @param offset Pagination offset
-     * @param limit Pagination page size (0 for unbounded)
+     * @param query          General search keyword
+     * @param title          Title filter
+     * @param author         Author filter
+     * @param isbn           ISBN filter
+     * @param subject        Academic subject filter
+     * @param department     Student department filter
+     * @param courseCode     Course code filter
+     * @param condition      Condition grade filter
+     * @param mode           Sharing mode filter
+     * @param excludeOwnerId Current logged-in student to exclude from explore
+     *                       results
+     * @param offset         Pagination offset
+     * @param limit          Pagination page size (0 for unbounded)
      * @return Filtered list of books
      * @throws SQLException On database error
      */
     public List<Book> searchAndFilter(String query, String title, String author, String isbn,
-                                      String subject, String department, String courseCode,
-                                      String condition, String mode, Long excludeOwnerId,
-                                      int offset, int limit) throws SQLException {
+            String subject, String department, String courseCode,
+            String condition, String mode, Long excludeOwnerId,
+            int offset, int limit) throws SQLException {
+        return searchAndFilter(query, title, author, isbn, subject, department, courseCode,
+                condition, mode, null, excludeOwnerId, offset, limit);
+    }
+
+    /**
+     * Performs dynamic, parameterized search and multi-criteria filtering on
+     * available books with pagination and optional campus filtering.
+     */
+    public List<Book> searchAndFilter(String query, String title, String author, String isbn,
+            String subject, String department, String courseCode,
+            String condition, String mode, String campus, Long excludeOwnerId,
+            int offset, int limit) throws SQLException {
 
         List<Book> bookList = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, " +
-                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, " +
-                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at " +
-                "FROM books b " +
-                "JOIN students s ON b.owner_id = s.id " +
-                "WHERE b.status = 'AVAILABLE' "
-        );
+                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
+                        +
+                        "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
+                        +
+                        "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
+                        +
+                        "FROM books b " +
+                        "JOIN students s ON b.owner_id = s.id " +
+                        "WHERE b.status = 'AVAILABLE' ");
 
         List<Object> params = new ArrayList<>();
-        appendSearchAndFilterCriteria(sql, params, query, title, author, isbn, subject, department, courseCode, condition, mode, excludeOwnerId);
+        appendSearchAndFilterCriteria(sql, params, query, title, author, isbn, subject, department, courseCode,
+                condition, mode, campus, excludeOwnerId);
 
         sql.append("ORDER BY b.created_at DESC, b.id DESC");
         if (limit > 0) {
@@ -278,7 +303,7 @@ public class BookDAO {
         }
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
             bindParameters(stmt, params);
 
@@ -295,8 +320,9 @@ public class BookDAO {
      * Backward-compatible search and filter with pagination.
      */
     public List<Book> searchAndFilter(String query, String subject, String condition, String mode, Long excludeOwnerId,
-                                      int offset, int limit) throws SQLException {
-        return searchAndFilter(query, null, null, null, subject, null, null, condition, mode, excludeOwnerId, offset, limit);
+            int offset, int limit) throws SQLException {
+        return searchAndFilter(query, null, null, null, subject, null, null, condition, mode, excludeOwnerId, offset,
+                limit);
     }
 
     /**
@@ -311,22 +337,36 @@ public class BookDAO {
      * Efficiently counts matching books for enhanced search and filter.
      */
     public int countSearchAndFilter(String query, String title, String author, String isbn,
-                                    String subject, String department, String courseCode,
-                                    String condition, String mode, Long excludeOwnerId) throws SQLException {
+            String subject, String department, String courseCode,
+            String condition, String mode, Long excludeOwnerId) throws SQLException {
+        return countSearchAndFilter(query, title, author, isbn, subject, department, courseCode,
+                condition, mode, null, excludeOwnerId);
+    }
+
+    /**
+     * Efficiently counts matching books for enhanced search and filter including campus.
+     */
+    public int countSearchAndFilter(String query, String title, String author, String isbn,
+            String subject, String department, String courseCode,
+            String condition, String mode, String campus, Long excludeOwnerId) throws SQLException {
 
         StringBuilder sql = new StringBuilder();
-        boolean needsStudentJoin = department != null && !department.trim().isEmpty() && !"ALL".equalsIgnoreCase(department);
+        boolean needsStudentJoin = (department != null && !department.trim().isEmpty()
+                && !"ALL".equalsIgnoreCase(department))
+                || (campus != null && !campus.trim().isEmpty() && !"ALL".equalsIgnoreCase(campus));
         if (needsStudentJoin) {
-            sql.append("SELECT COUNT(*) FROM books b JOIN students s ON b.owner_id = s.id WHERE b.status = 'AVAILABLE' ");
+            sql.append(
+                    "SELECT COUNT(*) FROM books b JOIN students s ON b.owner_id = s.id WHERE b.status = 'AVAILABLE' ");
         } else {
             sql.append("SELECT COUNT(*) FROM books b WHERE b.status = 'AVAILABLE' ");
         }
 
         List<Object> params = new ArrayList<>();
-        appendSearchAndFilterCriteria(sql, params, query, title, author, isbn, subject, department, courseCode, condition, mode, excludeOwnerId);
+        appendSearchAndFilterCriteria(sql, params, query, title, author, isbn, subject, department, courseCode,
+                condition, mode, campus, excludeOwnerId);
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
             bindParameters(stmt, params);
 
@@ -347,10 +387,14 @@ public class BookDAO {
         return countSearchAndFilter(query, null, null, null, subject, null, null, condition, mode, excludeOwnerId);
     }
 
+    private static String escapeLikePattern(String input) {
+        return input.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
+
     private void appendSearchAndFilterCriteria(StringBuilder sql, List<Object> params,
-                                              String query, String title, String author, String isbn,
-                                              String subject, String department, String courseCode,
-                                              String condition, String mode, Long excludeOwnerId) {
+            String query, String title, String author, String isbn,
+            String subject, String department, String courseCode,
+            String condition, String mode, String campus, Long excludeOwnerId) {
         if (excludeOwnerId != null) {
             sql.append("AND b.owner_id <> ? ");
             params.add(excludeOwnerId);
@@ -359,12 +403,13 @@ public class BookDAO {
         // 1. General search query (across Title, Author, ISBN, Subject, Course Code)
         if (query != null && !query.trim().isEmpty()) {
             String trimmed = query.trim();
-            String wildcard = "%" + trimmed.toLowerCase() + "%";
+            String wildcard = "%" + escapeLikePattern(trimmed.toLowerCase()) + "%";
             String cleanIsbn = trimmed.replace("-", "").replace(" ", "");
 
             if (cleanIsbn.matches("^[0-9]{9}[0-9Xx]$") || cleanIsbn.matches("^[0-9]{13}$")) {
                 // Index-accelerated path for ISBN searches
-                sql.append("AND (b.isbn = ? OR b.isbn = ? OR LOWER(b.title) LIKE ? OR LOWER(b.author) LIKE ? OR LOWER(b.subject) LIKE ? OR LOWER(b.course_code) LIKE ?) ");
+                sql.append(
+                        "AND (b.isbn = ? OR b.isbn = ? OR LOWER(b.title) LIKE ? ESCAPE '!' OR LOWER(b.author) LIKE ? ESCAPE '!' OR LOWER(b.subject) LIKE ? ESCAPE '!' OR LOWER(b.course_code) LIKE ? ESCAPE '!') ");
                 params.add(trimmed);
                 params.add(cleanIsbn);
                 params.add(wildcard);
@@ -372,7 +417,8 @@ public class BookDAO {
                 params.add(wildcard);
                 params.add(wildcard);
             } else {
-                sql.append("AND (LOWER(b.title) LIKE ? OR LOWER(b.author) LIKE ? OR LOWER(b.subject) LIKE ? OR LOWER(b.isbn) LIKE ? OR LOWER(b.course_code) LIKE ?) ");
+                sql.append(
+                        "AND (LOWER(b.title) LIKE ? ESCAPE '!' OR LOWER(b.author) LIKE ? ESCAPE '!' OR LOWER(b.subject) LIKE ? ESCAPE '!' OR LOWER(b.isbn) LIKE ? ESCAPE '!' OR LOWER(b.course_code) LIKE ? ESCAPE '!') ");
                 params.add(wildcard);
                 params.add(wildcard);
                 params.add(wildcard);
@@ -383,14 +429,14 @@ public class BookDAO {
 
         // 2. Specific Title Search (case-insensitive)
         if (title != null && !title.trim().isEmpty()) {
-            sql.append("AND LOWER(b.title) LIKE ? ");
-            params.add("%" + title.trim().toLowerCase() + "%");
+            sql.append("AND LOWER(b.title) LIKE ? ESCAPE '!' ");
+            params.add("%" + escapeLikePattern(title.trim().toLowerCase()) + "%");
         }
 
         // 3. Specific Author Search (case-insensitive)
         if (author != null && !author.trim().isEmpty()) {
-            sql.append("AND LOWER(b.author) LIKE ? ");
-            params.add("%" + author.trim().toLowerCase() + "%");
+            sql.append("AND LOWER(b.author) LIKE ? ESCAPE '!' ");
+            params.add("%" + escapeLikePattern(author.trim().toLowerCase()) + "%");
         }
 
         // 4. Specific ISBN Search (index-accelerated + wildcard fallback)
@@ -398,13 +444,13 @@ public class BookDAO {
             String rawIsbn = isbn.trim();
             String cleanIsbn = rawIsbn.replace("-", "").replace(" ", "");
             if (cleanIsbn.matches("^[0-9]{9}[0-9Xx]$") || cleanIsbn.matches("^[0-9]{13}$")) {
-                sql.append("AND (b.isbn = ? OR b.isbn = ? OR LOWER(b.isbn) LIKE ?) ");
+                sql.append("AND (b.isbn = ? OR b.isbn = ? OR LOWER(b.isbn) LIKE ? ESCAPE '!') ");
                 params.add(rawIsbn);
                 params.add(cleanIsbn);
-                params.add("%" + cleanIsbn.toLowerCase() + "%");
+                params.add("%" + escapeLikePattern(cleanIsbn.toLowerCase()) + "%");
             } else {
-                sql.append("AND LOWER(b.isbn) LIKE ? ");
-                params.add("%" + rawIsbn.toLowerCase() + "%");
+                sql.append("AND LOWER(b.isbn) LIKE ? ESCAPE '!' ");
+                params.add("%" + escapeLikePattern(rawIsbn.toLowerCase()) + "%");
             }
         }
 
@@ -418,19 +464,19 @@ public class BookDAO {
         // 6. Academic Department Filter (from students s, case-insensitive, handles "ALL")
         if (department != null && !department.trim().isEmpty() && !"ALL".equalsIgnoreCase(department)) {
             String deptTrimmed = department.trim();
-            sql.append("AND (s.department = ? OR LOWER(s.department) = LOWER(?) OR LOWER(s.department) LIKE ?) ");
+            sql.append("AND (s.department = ? OR LOWER(s.department) = LOWER(?) OR LOWER(s.department) LIKE ? ESCAPE '!') ");
             params.add(deptTrimmed);
             params.add(deptTrimmed);
-            params.add("%" + deptTrimmed.toLowerCase() + "%");
+            params.add("%" + escapeLikePattern(deptTrimmed.toLowerCase()) + "%");
         }
 
         // 7. Course Code Filter (b.course_code, case-insensitive, handles "ALL")
         if (courseCode != null && !courseCode.trim().isEmpty() && !"ALL".equalsIgnoreCase(courseCode)) {
             String courseTrimmed = courseCode.trim();
-            sql.append("AND (b.course_code = ? OR LOWER(b.course_code) = LOWER(?) OR LOWER(b.course_code) LIKE ?) ");
+            sql.append("AND (b.course_code = ? OR LOWER(b.course_code) = LOWER(?) OR LOWER(b.course_code) LIKE ? ESCAPE '!') ");
             params.add(courseTrimmed);
             params.add(courseTrimmed);
-            params.add("%" + courseTrimmed.toLowerCase() + "%");
+            params.add("%" + escapeLikePattern(courseTrimmed.toLowerCase()) + "%");
         }
 
         // 8. Condition Grade Filter
@@ -443,6 +489,15 @@ public class BookDAO {
         if (mode != null && !mode.trim().isEmpty() && !"ALL".equalsIgnoreCase(mode)) {
             sql.append("AND b.sharing_mode = ? ");
             params.add(mode.trim().toUpperCase());
+        }
+
+        // 10. Campus Branch Filter (from students s, case-insensitive, handles "ALL")
+        if (campus != null && !campus.trim().isEmpty() && !"ALL".equalsIgnoreCase(campus)) {
+            String campusTrimmed = campus.trim();
+            sql.append("AND (s.campus_name = ? OR LOWER(s.campus_name) = LOWER(?) OR LOWER(s.campus_name) LIKE ? ESCAPE '!') ");
+            params.add(campusTrimmed);
+            params.add(campusTrimmed);
+            params.add("%" + escapeLikePattern(campusTrimmed.toLowerCase()) + "%");
         }
     }
 
@@ -478,8 +533,9 @@ public class BookDAO {
      */
     public boolean save(Connection conn, Book book) throws SQLException {
         String sql = "INSERT INTO books (owner_id, title, author, isbn, edition, course_code, subject, " +
-                     "condition_grade, sharing_mode, status, description, image_url, lending_max_duration_days, swap_preferences) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "condition_grade, sharing_mode, status, description, image_url, lending_max_duration_days, swap_preferences) "
+                +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setLong(1, book.getOwnerId());
@@ -530,9 +586,9 @@ public class BookDAO {
      */
     public boolean update(Connection conn, Book book, Long ownerId) throws SQLException {
         String sql = "UPDATE books SET title = ?, author = ?, isbn = ?, edition = ?, course_code = ?, " +
-                     "subject = ?, condition_grade = ?, sharing_mode = ?, status = ?, description = ?, " +
-                     "image_url = ?, lending_max_duration_days = ?, swap_preferences = ? " +
-                     "WHERE id = ? AND owner_id = ?";
+                "subject = ?, condition_grade = ?, sharing_mode = ?, status = ?, description = ?, " +
+                "image_url = ?, lending_max_duration_days = ?, swap_preferences = ? " +
+                "WHERE id = ? AND owner_id = ?";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, book.getTitle());
@@ -592,7 +648,8 @@ public class BookDAO {
     }
 
     /**
-     * Checks if a book is involved in an active exchange using a fast SELECT 1 existence query.
+     * Checks if a book is involved in an active exchange using a fast SELECT 1
+     * existence query.
      */
     public boolean isBookInActiveExchange(Connection conn, Long bookId) throws SQLException {
         String sql = "SELECT 1 FROM exchanges WHERE book_id = ? AND status IN ('ACTIVE', 'COMPLETED') LIMIT 1";
@@ -635,7 +692,8 @@ public class BookDAO {
     }
 
     /**
-     * Atomically transfers ownership of a book to a new student and sets status to AVAILABLE.
+     * Atomically transfers ownership of a book to a new student and sets status to
+     * AVAILABLE.
      */
     public boolean transferOwnership(Connection conn, Long bookId, Long newOwnerId) throws SQLException {
         String sql = "UPDATE books SET owner_id = ?, status = 'AVAILABLE' WHERE id = ?";
@@ -647,16 +705,20 @@ public class BookDAO {
     }
 
     /**
-     * Finds a book by primary key and acquires an exclusive row-level lock (FOR UPDATE)
+     * Finds a book by primary key and acquires an exclusive row-level lock (FOR
+     * UPDATE)
      * within an active transaction.
      */
     public Book findByIdForUpdate(Connection conn, Long id) throws SQLException {
-        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, " +
-                     "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, " +
-                     "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at " +
-                     "FROM books b " +
-                     "JOIN students s ON b.owner_id = s.id " +
-                     "WHERE b.id = ? FOR UPDATE";
+        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
+                +
+                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
+                +
+                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
+                +
+                "FROM books b " +
+                "JOIN students s ON b.owner_id = s.id " +
+                "WHERE b.id = ? FOR UPDATE";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
@@ -670,19 +732,23 @@ public class BookDAO {
     }
 
     /**
-     * Finds all available books owned by a student (useful for populating SWAP offerings).
+     * Finds all available books owned by a student (useful for populating SWAP
+     * offerings).
      */
     public List<Book> findAvailableByOwner(Long ownerId) throws SQLException {
         List<Book> list = new ArrayList<>();
-        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, " +
-                     "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, " +
-                     "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at " +
-                     "FROM books b " +
-                     "JOIN students s ON b.owner_id = s.id " +
-                     "WHERE b.owner_id = ? AND b.status = 'AVAILABLE' ORDER BY b.title ASC";
+        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
+                +
+                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
+                +
+                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
+                +
+                "FROM books b " +
+                "JOIN students s ON b.owner_id = s.id " +
+                "WHERE b.owner_id = ? AND b.status = 'AVAILABLE' ORDER BY b.title ASC";
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, ownerId);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
@@ -721,7 +787,8 @@ public class BookDAO {
 
         try {
             String rawImg = rs.getString("image_url");
-            String resolvedCover = BookCoverResolver.resolveCoverUrl(book.getTitle(), book.getAuthor(), book.getIsbn(), rawImg);
+            String resolvedCover = BookCoverResolver.resolveCoverUrl(book.getTitle(), book.getAuthor(), book.getIsbn(),
+                    rawImg);
             book.setImageUrl(resolvedCover);
         } catch (SQLException ignored) {
         }

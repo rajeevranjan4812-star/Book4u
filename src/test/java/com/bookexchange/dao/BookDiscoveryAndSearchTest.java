@@ -308,6 +308,29 @@ public class BookDiscoveryAndSearchTest {
         assertEquals(0, json3.getAsJsonArray("books").size());
     }
 
+    @Test
+    @DisplayName("Requirement 10: Campus filter, condition+mode filter, and SQL LIKE wildcard escaping")
+    void testCampusFilterAndWildcardEscaping() throws SQLException {
+        // Campus filtering
+        List<Book> northBooks = bookService.filterBooksByCampus("North Campus", null);
+        assertEquals(3, northBooks.size(), "North Campus student owns 3 books");
+
+        List<Book> centralBooks = bookService.filterBooksByCampus("Central Campus", null);
+        assertEquals(2, centralBooks.size(), "Central Campus student owns 2 books");
+        assertEquals(2, bookService.countBooks(null, null, null, null, null, null, null, null, null, "Central Campus", null));
+
+        // Combined condition + mode filter
+        List<Book> likeNewSwap = bookService.searchAndFilterBooks(null, null, "LIKE_NEW", "SWAP", null);
+        assertEquals(2, likeNewSwap.size(), "Should match Operating System Concepts and Effective Java");
+
+        // Wildcard characters % and _ must NOT act as unescaped SQL wildcards
+        List<Book> percentQuery = bookService.searchAndFilterBooks("%", null, null, null, null);
+        assertTrue(percentQuery.isEmpty(), "Literal '%' query must not match every book");
+
+        List<Book> underscoreQuery = bookService.searchAndFilterBooks("____", null, null, null, null);
+        assertTrue(underscoreQuery.isEmpty(), "Literal '____' query must not act as 4-char wildcard");
+    }
+
     // ========================================================================
     // Helpers
     // ========================================================================
