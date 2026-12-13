@@ -130,4 +130,25 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Console Application Profile: launches Book4u CLI using core services & JDBC -->
+        <profile>
+            <id>console</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <configuration>
+                            <mainClass>com.bookexchange.console.Book4uConsole</mainClass>
+                            <classpathScope>compile</classpathScope>
+                            <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
