@@ -11,227 +11,203 @@
 [![Build](https://img.shields.io/badge/Build-Maven%203.x-purple.svg)](#)
 [![Railway](https://img.shields.io/badge/Railway-Live%20Demo-0B0D0E?logo=railway&logoColor=white)](https://book4u-web-production.up.railway.app)
 
-> 🌐 **Live Web Application:** [https://book4u-web-production.up.railway.app](https://book4u-web-production.up.railway.app)
+> **Live Web Application:** [https://book4u-web-production.up.railway.app](https://book4u-web-production.up.railway.app)
 
 ---
 
 ## 1. Project Overview
 
-The **Student Peer-to-Peer Book Exchange System** is a university campus web platform designed to solve the problem of textbook affordability and physical waste in higher education. Students often purchase expensive academic textbooks that sit idle after end-of-semester exams.
+**Book4u** (Student Peer-to-Peer Book Exchange System) is a university campus textbook-sharing platform built to solve textbook affordability and physical waste in higher education. Students often buy expensive academic textbooks that sit idle after semester exams.
 
-This application directly connects university students so they can share textbooks with verified peers on campus.
+Book4u connects students within a trusted campus community so they can discover, request, exchange, gift, or temporarily borrow textbooks directly from verified peers—accessible through both a **modern web portal** and an **interactive Java console application**.
 
 ### Supported Sharing Modes (Strictly Zero Commercial Buying/Selling)
 
-In strict compliance with academic requirements, **there is NO payment or selling functionality**:
+In strict compliance with academic requirements, **there is NO payment, currency, cart, or selling functionality**:
 
-1. 🔄 **SWAP** — Bilateral book exchange. Student A trades a book they no longer need for a textbook required for their current semester courses.
-2. 🎁 **GIVEAWAY** — Altruistic gifting. Senior or graduating students pass down foundational textbooks to juniors with zero cost or return obligation.
-3. ⏳ **LENDING** — Time-bound loan. A student temporarily lends a reference book or lab manual with an agreed calendar return date.
+1. **SWAP** — Bilateral textbook trade. Student A trades an available book they own for a textbook listed by Student B.
+2. **GIVEAWAY** — Altruistic gifting. Senior or graduating students pass textbooks down to juniors with zero cost or return obligation.
+3. **LENDING** — Time-bound loan. A student temporarily lends a reference book or lab manual with an agreed duration (1–180 days) and dual-confirmed return tracking.
+
+### Key Capabilities
+
+- **Student Authentication & Profile Security:** Registration with institutional metadata, PBKDF2WithHmacSHA256 salted password hashing, HTTP session fixation protection, `HttpOnly`/`SameSite=Lax` cookies, and CSRF Origin validation.
+- **Book Management & 5-Tier Cover Resolution:** Full CRUD for academic textbook listings with automatic cover resolution (local physical assets, ISBN-13/10 Open Library Covers API, curated textbook catalog).
+- **Multi-Criteria Discovery & Search:** Search and filter by keyword, title, author, ISBN, subject, department, course code, condition grade, sharing mode, and campus with pagination.
+- **Transactional Exchange Lifecycle:** Request creation, owner acceptance/rejection, requester cancellation, automatic rejection of competing pending requests, and dual-party confirmation for both physical handover and lending returns.
+- **Peer Reviews:** Mutual 1–5 star ratings and feedback for completed/returned exchanges.
+- **Production-Safe Schema Initialization:** Non-destructive startup schema inspection (`DatabaseInitializer`) with zero automatic `DROP`/`ALTER` statements.
 
 ---
 
 ## 2. Technology Stack & Architecture
 
-This application is built with clean **Core Java, OOP principles, Jakarta Servlets, JDBC, and MySQL**, intentionally avoiding heavy frameworks (no Spring Boot, no Hibernate, no React) to clearly demonstrate fundamental web and database concepts.
+Book4u uses **Core Java 21, OOP principles, Jakarta Servlets 6.0, Core JDBC, and MySQL 8**—intentionally avoiding heavy ORM/DI frameworks (no Spring Boot, no Hibernate, no React) so every HTTP route, SQL query, row lock, and transaction boundary remains explicit and transparent.
 
-- **Language:** Java 21 (LTS)
-- **Web Layer:** Jakarta Servlet API 6.0 (`jakarta.servlet.*`)
-- **Server:** Apache Tomcat 10.1.x
-- **Data Access:** Java Database Connectivity (JDBC) via `java.sql.PreparedStatement`
-- **Database Engine:** MySQL 8.x (`InnoDB`, `utf8mb4`)
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Fetch API, DOM manipulation)
-- **JSON Processing:** Google Gson 2.11.0
-- **Build Tool:** Apache Maven 3.x (with Maven Wrapper `mvnw`)
+| Layer | Technology |
+| :--- | :--- |
+| **Language** | Java 21 (LTS) |
+| **Web Layer** | Jakarta Servlet API 6.0 (`jakarta.servlet.*`) |
+| **Server / Container** | Apache Tomcat 10.1.20 (Embedded via `TomcatRunner` & WAR deployable) |
+| **CLI Interface** | Interactive Terminal Application (`Book4uConsole`) via Maven `-Pconsole` profile |
+| **Data Access** | Core JDBC (`java.sql.PreparedStatement`, `SELECT ... FOR UPDATE`, manual ACID transactions) |
+| **Database Engine** | MySQL 8.x (`InnoDB`, `utf8mb4_unicode_ci`) |
+| **Frontend** | HTML5, Responsive CSS3, Vanilla JavaScript (ES6+ Fetch API) |
+| **JSON Serialization** | Google Gson 2.11.0 |
+| **Security** | PBKDF2WithHmacSHA256 (65,536 iterations + 16-byte `SecureRandom` salt) |
+| **Build & Testing** | Apache Maven 3.x (`mvnw`/`mvnw.cmd`), JUnit 5, H2 In-Memory DB (MySQL mode) |
 
 ---
 
 ## 3. Project Folder Structure
 
-```
+```text
 Book4u/
-│
-├── pom.xml                                  # Maven project configuration (WAR packaging)
-├── mvnw / mvnw.cmd                          # Cross-platform Maven wrapper
+├── pom.xml                                        # Maven configuration (WAR + console profile)
+├── mvnw / mvnw.cmd                                # Cross-platform Maven Wrapper
+├── start-server.bat                               # Windows one-click Embedded Tomcat launcher
+├── Dockerfile / railway.json                      # Multi-stage container & Railway deployment
 │
 ├── database/
-│   └── book_exchange_db.sql                 # Complete MySQL schema DDL & sample data
+│   ├── book_exchange_db.sql                       # Full local schema DDL & seed data
+│   ├── schema.sql                                 # Reference DDL
+│   ├── sample-data.sql                            # Demonstration dataset
+│   └── validate_schema.sql                        # Read-only schema & integrity audit SQL
+│
+├── docs/
+│   ├── BOOK4U_ER_DIAGRAM.md                       # 5-table Mermaid ER diagram & cardinality
+│   ├── DATABASE_DESIGN.md                         # Schema dictionary, indexes & state machines
+│   ├── SYSTEM_ARCHITECTURE.md                     # Layered architecture & request flow
+│   ├── PROJECT_OVERVIEW.md                        # Academic scope & sharing modes
+│   ├── SECURITY_AUDIT.md                          # Session, CSRF, credential & probe spec
+│   ├── DEMO_GUIDE.md                              # Seed data & viva demonstration walkthrough
+│   └── DEVELOPMENT_ROADMAP.md                     # Phased engineering milestones
 │
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── com/
-│   │   │       └── bookexchange/
-│   │   │           ├── config/              # Database connection factory
-│   │   │           │   └── DBConnection.java
-│   │   │           ├── model/               # Java Bean / POJO domain entities
-│   │   │           │   ├── User.java
-│   │   │           │   └── Book.java
-│   │   │           ├── dao/                 # Raw JDBC data access objects
-│   │   │           │   ├── UserDAO.java
-│   │   │           │   └── BookDAO.java
-│   │   │           ├── service/             # Business logic & validation
-│   │   │           │   ├── UserService.java
-│   │   │           │   └── BookService.java
-│   │   │           ├── servlet/             # Jakarta HTTP Servlets (Controllers)
-│   │   │           │   ├── HealthCheckServlet.java
-│   │   │           │   ├── BookServlet.java
-│   │   │           │   └── UserServlet.java
-│   │   │           ├── filter/              # Servlet filters (Encoding & Logging)
-│   │   │           │   ├── CharacterEncodingFilter.java
-│   │   │           │   └── LoggingFilter.java
-│   │   │           └── util/                # Utilities (Password hashing, Validation)
-│   │   │               ├── PasswordUtil.java
-│   │   │               └── ValidationUtil.java
-│   │   │
+│   │   ├── java/com/bookexchange/
+│   │   │   ├── config/                            # DBConnection, DatabaseInitializer, SecurityConfigListener
+│   │   │   ├── console/                           # Book4uConsole (Interactive CLI app)
+│   │   │   ├── dao/                               # UserDAO, BookDAO, ExchangeRequestDAO, ExchangeDAO, ReviewDAO
+│   │   │   ├── filter/                            # CharacterEncodingFilter, LoggingFilter, AuthenticationFilter
+│   │   │   ├── model/                             # User, Book, ExchangeRequest, Exchange, Review POJOs
+│   │   │   ├── service/                           # Business logic & ACID transaction orchestration
+│   │   │   ├── servlet/                           # AuthServlet, UserServlet, ProfileServlet, BookServlet,
+│   │   │   │                                      # ExchangeRequestServlet, ExchangeServlet, ReviewServlet, HealthCheckServlet
+│   │   │   └── util/                              # PasswordUtil, ValidationUtil, BookCoverResolver
 │   │   ├── resources/
-│   │   │   └── db.properties                # JDBC connection parameters
-│   │   │
-│   │   └── webapp/                          # Web presentation layer
-│   │       ├── WEB-INF/
-│   │       │   └── web.xml                  # Jakarta EE 10 deployment descriptor
-│   │       ├── css/
-│   │       │   └── style.css                # Responsive stylesheet
-│   │       ├── js/
-│   │       │   └── app.js                   # Client Fetch API interactions
-│   │       └── index.html                   # Main portal UI
+│   │   │   ├── db.properties                      # Local JDBC configuration template
+│   │   │   ├── schema_init.sql                    # Non-destructive production DDL
+│   │   │   ├── book_exchange_db.sql               # Resource schema copy
+│   │   │   └── demo_seed_data.sql                 # Academic demo seed records
+│   │   └── webapp/                                # HTML5 pages, CSS3, Vanilla JS, cover assets, WEB-INF/web.xml
+│   │
+│   └── test/java/com/bookexchange/                # TomcatRunner + JUnit 5 unit/integration/concurrency suites
 │
-├── .gitignore                               # Git exclusion rules
-└── README.md                                # Project documentation
+├── .github/workflows/maven.yml                    # CI workflow (JDK 21 + mvn clean verify)
+└── README.md                                      # Project documentation
 ```
 
 ---
 
-## 4. Local Setup Instructions
+## 4. Local Setup & Execution Guide
 
 ### Prerequisites
-- **JDK:** Java 21 or higher installed (`java -version`)
-- **Server:** Apache Tomcat 10.1.x downloaded and extracted
-- **Database:** MySQL Server 8.x running on port `3306`
-- **IDE:** Visual Studio Code (or any preferred Java IDE)
-- **Build Tool:** Maven (or use included `mvnw.cmd`)
 
----
+- **JDK 21** (`java -version`)
+- **MySQL Server 8.x** running on port `3306`
+- **Maven Wrapper** included (`.\mvnw.cmd` on Windows, `./mvnw` on Linux/macOS)
 
 ### Step 1: Initialize the MySQL Database
 
-Open a terminal or command prompt and execute the provided database script:
+Create the database and tables using the provided schema script:
 
 ```bash
-mysql -u root -p < database/book_exchange_db.sql
+mysql -u root -p < src/main/resources/book_exchange_db.sql
 ```
 
-This creates the `book_exchange_db` database, 5 relational tables (`students`, `books`, `exchange_requests`, `exchanges`, `reviews`), and initial sample textbooks (Java, DBMS, DSA, Networks).
+*(Optional)* Load demonstration students, textbooks, and sample exchange requests:
 
----
+```bash
+mysql -u root -p book_exchange_db < src/main/resources/demo_seed_data.sql
+```
 
-### Step 2: Configure Database Credentials
+### Step 2: Configure Database Credentials Securely
 
-Open `src/main/resources/db.properties` and enter your local MySQL password:
+Never commit real passwords to Git. Create `src/main/resources/db.properties.local` (already excluded by `.gitignore`):
 
 ```properties
 db.driver=com.mysql.cj.jdbc.Driver
 db.url=jdbc:mysql://localhost:3306/book_exchange_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
 db.username=root
-db.password=your_mysql_password_here
+db.password=YOUR_MYSQL_PASSWORD
 ```
 
----
+Alternatively, supply credentials via environment variables:
 
-### Step 3: Compile and Package the Application
+```powershell
+$env:DB_PASSWORD="YOUR_MYSQL_PASSWORD"
+```
 
-From the root project directory (`Book4u/`), execute the Maven wrapper to build the WAR archive:
+### Step 3: Run the Application
 
-**On Windows PowerShell:**
+#### Option A: Run the Web Application (Embedded Apache Tomcat 10.1)
+
+On Windows:
+```powershell
+.\start-server.bat
+```
+Or directly via Maven on any OS:
+```powershell
+.\mvnw.cmd test-compile exec:java
+```
+Open **`http://localhost:8080/Book4u/`** (or `http://localhost:8080/`) in your browser.
+
+#### Option B: Run the Interactive Console Application (CLI)
+
+```powershell
+.\mvnw.cmd compile exec:java -Pconsole
+```
+
+#### Option C: Build WAR and Deploy to External Tomcat 10.1
+
 ```powershell
 .\mvnw.cmd clean package
-```
-
-**On Windows Command Prompt (CMD):**
-```cmd
-mvnw.cmd clean package
-```
-
-**On Linux / macOS:**
-```bash
-./mvnw clean package
-```
-
-This compiles all Java classes with the **Java 21** compiler target and outputs:
-```
-target/Book4u.war
+# Deploy target/Book4u.war into <TOMCAT_HOME>/webapps/
 ```
 
 ---
 
-### Step 4: Run on Apache Tomcat 10.1
+## 5. REST API Reference
 
-1. Copy the generated `target/Book4u.war` file into Apache Tomcat's `webapps/` directory:
-   ```powershell
-   Copy-Item target\Book4u.war "C:\path\to\apache-tomcat-10.1.x\webapps\"
-   ```
-2. Start Apache Tomcat:
-   ```powershell
-   & "C:\path\to\apache-tomcat-10.1.x\bin\startup.bat"
-   ```
-3. Open your browser and navigate to:
-   ```
-   http://localhost:8080/Book4u/
-   ```
+| Area | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| **Health** | `GET /api/health`, `/live`, `/ready` | Container liveness & MySQL/schema readiness probes |
+| **Auth** | `POST /api/auth/register`, `/login`, `/logout`, `GET /status` | Student registration, session login/logout |
+| **Profile** | `GET /api/profile`, `POST /update`, `POST /password` | Profile management & PBKDF2 password change |
+| **Books** | `GET/POST/PUT/DELETE /api/books` | Catalog search/filtering, pagination, CRUD |
+| **Requests** | `GET/POST /api/exchange-requests`, `/{id}/accept\|reject\|cancel` | Request lifecycle & atomic reservation |
+| **Exchanges** | `GET /api/exchanges`, `POST /{id}/confirm-handover\|confirm-return\|cancel` | Dual handover & loan return confirmation |
+| **Reviews** | `GET /api/reviews`, `POST /api/reviews` | Post-exchange peer ratings (1–5 stars) |
 
-#### Health Check Diagnostic Endpoint:
-```
-http://localhost:8080/Book4u/api/health
-```
+---
 
-Expected JSON Response:
-```json
-{
-  "status": "UP",
-  "project": "Student Peer-to-Peer Book Exchange System (Book4u)",
-  "server": "Apache Tomcat 10.1+ (Jakarta Servlet 6.0)",
-  "javaVersion": "21",
-  "databaseStatus": "CONNECTED",
-  "timestamp": "2026-11-19T13:20:00"
-}
+## 6. Running Automated Tests
+
+Run the full JUnit 5 + H2 integration/concurrency test suite without requiring a live MySQL instance:
+
+```powershell
+.\mvnw.cmd clean test
 ```
 
 ---
 
-## 5. Visual Studio Code Setup Guide
+## 7. Documentation Index
 
-To work with this project comfortably in VS Code:
-
-### Recommended VS Code Extensions:
-1. **Extension Pack for Java** (by Microsoft) — provides Java language server, syntax checking, and Maven integration.
-2. **Community Server Connectors** or **Tomcat for Java** — provides one-click server deployment directly inside VS Code.
-
-### How to Import into VS Code:
-1. Open Visual Studio Code.
-2. Click **File &rarr; Open Folder...** and select `C:\Users\rajee\OneDrive\Desktop\Book4u`.
-3. VS Code will automatically detect `pom.xml` and synchronize the Java project dependencies.
-4. In the **Maven** sidebar view, you can run build targets (`clean`, `compile`, `package`) with a single click.
-
----
-
-## 6. Architecture Explanation for Academic Evaluation
-
-During project defense or viva, you can explain the architecture as follows:
-
-1. **Separation of Concerns:**
-   - **Model (`com.bookexchange.model`):** Pure POJO classes encapsulating table entities (`User`, `Book`).
-   - **DAO (`com.bookexchange.dao`):** Contains raw SQL queries using `PreparedStatement`. No business logic.
-   - **Service (`com.bookexchange.service`):** Contains business logic (validating email, checking if lending duration is valid, password hashing).
-   - **Servlet (`com.bookexchange.servlet`):** Controllers that receive HTTP GET/POST requests, invoke services, and return JSON.
-   - **Filter (`com.bookexchange.filter`):** Interceptors ensuring UTF-8 encoding and logging request timing.
-   - **Config (`com.bookexchange.config`):** Centralized `DBConnection` factory reading `db.properties`.
-2. **Security & Integrity:**
-   - Passwords are never stored as plaintext (hashed using SHA-256 with salt in `PasswordUtil`).
-   - Parameterized SQL (`?` placeholders) prevents SQL injection attacks across all database interactions.
-   - No buying, selling, or commercial transactions.
-
----
-
-## 7. License
-
-Academic Coursework Project - University Campus Peer-to-Peer Book Exchange Platform.
+- [Project Overview](docs/PROJECT_OVERVIEW.md)
+- [System Architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [Database ER Diagram](docs/BOOK4U_ER_DIAGRAM.md)
+- [Database Design & Dictionary](docs/DATABASE_DESIGN.md)
+- [Security Audit & Hardening](docs/SECURITY_AUDIT.md)
+- [Demo & Viva Walkthrough Guide](docs/DEMO_GUIDE.md)
+- [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md)
