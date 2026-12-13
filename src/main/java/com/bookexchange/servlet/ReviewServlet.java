@@ -102,7 +102,7 @@ public class ReviewServlet extends HttpServlet {
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
 
-        User currentUser = getAuthenticatedUser(req);
+        User currentUser = ServletSupport.getAuthenticatedUser(req);
         if (currentUser == null) {
             sendError(resp, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required to submit a review.");
             return;
@@ -110,24 +110,16 @@ public class ReviewServlet extends HttpServlet {
 
         JsonObject payload;
         try {
-            StringBuilder sb = new StringBuilder();
-            try (BufferedReader reader = req.getReader()) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line);
-                }
-            }
-            String body = sb.toString().trim();
+            String body = ServletSupport.readRequestBody(req);
             if (body.isEmpty()) {
                 sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Missing JSON body.");
                 return;
             }
-            JsonElement elem = JsonParser.parseString(body);
-            if (elem == null || !elem.isJsonObject()) {
+            payload = ServletSupport.parseJsonObject(body);
+            if (payload == null) {
                 sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid JSON object payload.");
                 return;
             }
-            payload = elem.getAsJsonObject();
         } catch (JsonSyntaxException e) {
             sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Malformed JSON request payload.");
             return;
@@ -174,25 +166,11 @@ public class ReviewServlet extends HttpServlet {
         }
     }
 
-    private User getAuthenticatedUser(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        if (session != null && session.getAttribute("currentUser") != null) {
-            return (User) session.getAttribute("currentUser");
-        }
-        return null;
-    }
-
     private void sendError(HttpServletResponse resp, int statusCode, String message) throws IOException {
-        JsonObject err = new JsonObject();
-        err.addProperty("success", false);
-        err.addProperty("error", message);
-        sendJson(resp, statusCode, err);
+        ServletSupport.sendError(resp, gson, statusCode, message);
     }
 
     private void sendJson(HttpServletResponse resp, int statusCode, JsonObject body) throws IOException {
-        resp.setStatus(statusCode);
-        try (PrintWriter out = resp.getWriter()) {
-            out.print(gson.toJson(body));
-        }
+        ServletSupport.sendJson(resp, gson, statusCode, body);
     }
 }

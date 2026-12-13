@@ -339,40 +339,18 @@ public class ExchangeRequestServlet extends HttpServlet {
     }
 
     private User getAuthenticatedUser(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        if (session != null && session.getAttribute("currentUser") != null) {
-            return (User) session.getAttribute("currentUser");
-        }
-        return null;
+        return ServletSupport.getAuthenticatedUser(req);
     }
 
     private String readRequestBody(HttpServletRequest req) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = req.getReader()) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
-            }
-        }
-        return sb.toString().trim();
+        return ServletSupport.readRequestBody(req);
     }
 
     private JsonObject parseJsonBody(String body) {
-        if (body == null || body.isBlank()) return null;
-        JsonElement element = JsonParser.parseString(body);
-        if (element != null && element.isJsonObject()) {
-            return element.getAsJsonObject();
-        }
-        return null;
+        return ServletSupport.parseJsonObject(body);
     }
 
     private void sendError(HttpServletResponse resp, int statusCode, String message) throws IOException {
-        resp.setStatus(statusCode);
-        JsonObject err = new JsonObject();
-        err.addProperty("success", false);
-        err.addProperty("error", message);
-        try (PrintWriter out = resp.getWriter()) {
-            out.print(gson.toJson(err));
-        }
+        ServletSupport.sendError(resp, gson, statusCode, message);
     }
 }

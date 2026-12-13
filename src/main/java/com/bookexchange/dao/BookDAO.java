@@ -23,6 +23,14 @@ import java.util.List;
  */
 public class BookDAO {
 
+    private static final String SELECT_BOOK_FIELDS =
+            "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, " +
+            "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, " +
+            "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at ";
+
+    private static final String FROM_BOOK_JOIN =
+            "FROM books b JOIN students s ON b.owner_id = s.id ";
+
     /**
      * Retrieves available academic books with pagination support.
      * Optionally excludes the currently logged-in student's own books.
@@ -35,16 +43,7 @@ public class BookDAO {
      */
     public List<Book> findAllAvailable(Long excludeOwnerId, int offset, int limit) throws SQLException {
         List<Book> bookList = new ArrayList<>();
-        StringBuilder sql = new StringBuilder(
-                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
-                        +
-                        "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
-                        +
-                        "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
-                        +
-                        "FROM books b " +
-                        "JOIN students s ON b.owner_id = s.id " +
-                        "WHERE b.status = 'AVAILABLE' ");
+        StringBuilder sql = new StringBuilder(SELECT_BOOK_FIELDS + FROM_BOOK_JOIN + "WHERE b.status = 'AVAILABLE' ");
 
         if (excludeOwnerId != null) {
             sql.append("AND b.owner_id <> ? ");
@@ -121,15 +120,7 @@ public class BookDAO {
      * Uses LIMIT 1 to signal early termination to the query planner.
      */
     public Book findById(Connection conn, Long id) throws SQLException {
-        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
-                +
-                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
-                +
-                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
-                +
-                "FROM books b " +
-                "JOIN students s ON b.owner_id = s.id " +
-                "WHERE b.id = ? LIMIT 1";
+        String sql = SELECT_BOOK_FIELDS + FROM_BOOK_JOIN + "WHERE b.id = ? LIMIT 1";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
@@ -163,16 +154,7 @@ public class BookDAO {
      */
     public List<Book> findByOwnerId(Long ownerId, String statusFilter, int offset, int limit) throws SQLException {
         List<Book> bookList = new ArrayList<>();
-        StringBuilder sql = new StringBuilder(
-                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
-                        +
-                        "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
-                        +
-                        "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
-                        +
-                        "FROM books b " +
-                        "JOIN students s ON b.owner_id = s.id " +
-                        "WHERE b.owner_id = ? ");
+        StringBuilder sql = new StringBuilder(SELECT_BOOK_FIELDS + FROM_BOOK_JOIN + "WHERE b.owner_id = ? ");
 
         boolean hasStatus = statusFilter != null && !statusFilter.isBlank() && !"ALL".equalsIgnoreCase(statusFilter);
         if (hasStatus) {
@@ -280,16 +262,7 @@ public class BookDAO {
             int offset, int limit) throws SQLException {
 
         List<Book> bookList = new ArrayList<>();
-        StringBuilder sql = new StringBuilder(
-                "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
-                        +
-                        "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
-                        +
-                        "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
-                        +
-                        "FROM books b " +
-                        "JOIN students s ON b.owner_id = s.id " +
-                        "WHERE b.status = 'AVAILABLE' ");
+        StringBuilder sql = new StringBuilder(SELECT_BOOK_FIELDS + FROM_BOOK_JOIN + "WHERE b.status = 'AVAILABLE' ");
 
         List<Object> params = new ArrayList<>();
         appendSearchAndFilterCriteria(sql, params, query, title, author, isbn, subject, department, courseCode,
@@ -712,15 +685,7 @@ public class BookDAO {
      * within an active transaction.
      */
     public Book findByIdForUpdate(Connection conn, Long id) throws SQLException {
-        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
-                +
-                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
-                +
-                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
-                +
-                "FROM books b " +
-                "JOIN students s ON b.owner_id = s.id " +
-                "WHERE b.id = ? FOR UPDATE";
+        String sql = SELECT_BOOK_FIELDS + FROM_BOOK_JOIN + "WHERE b.id = ? FOR UPDATE";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
@@ -739,14 +704,7 @@ public class BookDAO {
      */
     public List<Book> findAvailableByOwner(Long ownerId) throws SQLException {
         List<Book> list = new ArrayList<>();
-        String sql = "SELECT b.id, b.owner_id, s.full_name AS owner_name, s.department AS owner_department, s.campus_name AS owner_campus, "
-                +
-                "b.title, b.author, b.isbn, b.edition, b.course_code, b.subject, b.condition_grade, b.sharing_mode, b.status, "
-                +
-                "b.description, b.image_url, b.lending_max_duration_days, b.swap_preferences, b.created_at, b.updated_at "
-                +
-                "FROM books b " +
-                "JOIN students s ON b.owner_id = s.id " +
+        String sql = SELECT_BOOK_FIELDS + FROM_BOOK_JOIN +
                 "WHERE b.owner_id = ? AND b.status = 'AVAILABLE' ORDER BY b.title ASC";
 
         try (Connection conn = DBConnection.getConnection();

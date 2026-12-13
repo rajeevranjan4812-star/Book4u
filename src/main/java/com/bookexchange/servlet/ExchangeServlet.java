@@ -213,20 +213,10 @@ public class ExchangeServlet extends HttpServlet {
     }
 
     private User getAuthenticatedUser(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        if (session != null && session.getAttribute("currentUser") != null) {
-            return (User) session.getAttribute("currentUser");
-        }
-        return null;
+        return ServletSupport.getAuthenticatedUser(req);
     }
 
     private void sendError(HttpServletResponse resp, int statusCode, String message) throws IOException {
-        resp.setStatus(statusCode);
-        JsonObject err = new JsonObject();
-        err.addProperty("success", false);
-        err.addProperty("error", message);
-        try (PrintWriter out = resp.getWriter()) {
-            out.print(gson.toJson(err));
-        }
+        ServletSupport.sendError(resp, gson, statusCode, message);
     }
 }
