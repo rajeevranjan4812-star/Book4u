@@ -301,4 +301,30 @@ public class DBConnectionTest {
 
         DBConnection.resetTestConnectionOverride();
     }
+
+    @Test
+    @DisplayName("Connection Lifecycle: testConnection validates live H2 connection and quiet cleanup helpers handle nulls")
+    void testConnectionValidationAndCleanupHelpers() throws Exception {
+        assertDoesNotThrow(() -> DBConnection.rollbackQuietly(null));
+        assertDoesNotThrow(() -> DBConnection.restoreAutoCommitQuietly(null, true));
+        assertDoesNotThrow(() -> DBConnection.closeConnection(null));
+        assertTrue(DBConnection.formatSqlException("NullTest", null).contains("[NullTest]"));
+
+        try {
+            DBConnection.setTestConfig(
+                    "jdbc:h2:mem:dbconn_lifecycle_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
+                    "sa", "", "org.h2.Driver"
+            );
+            assertTrue(DBConnection.testConnection(), "Live H2 connection should pass isValid(2) check");
+            try (java.sql.Connection conn = DBConnection.getConnection()) {
+                boolean orig = conn.getAutoCommit();
+                conn.setAutoCommit(false);
+                DBConnection.rollbackQuietly(conn);
+                DBConnection.restoreAutoCommitQuietly(conn, orig);
+                assertEquals(orig, conn.getAutoCommit());
+            }
+        } finally {
+            DBConnection.resetConfig();
+        }
+    }
 }

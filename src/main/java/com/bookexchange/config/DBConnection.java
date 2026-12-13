@@ -34,19 +34,22 @@ public class DBConnection {
     private static final String PROPERTIES_FILE = "db.properties";
     private static final Properties properties = new Properties();
 
-    private static String url;
-    private static String username;
-    private static String password;
-    private static String driver = "com.mysql.cj.jdbc.Driver";
+    private static volatile String url;
+    private static volatile String username;
+    private static volatile String password;
+    private static volatile String driver = "com.mysql.cj.jdbc.Driver";
 
-    private static boolean configured = false;
-    private static String configurationError = null;
+    private static volatile boolean configured = false;
+    private static volatile String configurationError = null;
 
     // Test hook for simulating connection state in automated tests with complete thread isolation
     private static final ThreadLocal<Boolean> testConnectionOverride = new ThreadLocal<>();
 
     // Static initialization block
     static {
+        if (DriverManager.getLoginTimeout() <= 0) {
+            DriverManager.setLoginTimeout(5);
+        }
         loadProperties();
         loadDriver();
     }
@@ -575,7 +578,7 @@ public class DBConnection {
             }
         }
         try (Connection conn = getConnection()) {
-            return conn != null && !conn.isClosed();
+            return conn != null && !conn.isClosed() && conn.isValid(2);
         } catch (SQLException e) {
             return false;
         }
@@ -615,6 +618,41 @@ public class DBConnection {
                 conn.close();
             } catch (SQLException e) {
                 System.err.println(formatSqlException("DBConnection.closeConnection", e));
+            }
+        }
+    }
+
+    /**
+     * Safely rolls back an active transaction without masking the original exception.
+     *
+     * @param conn Active JDBC connection
+     */
+    public static void rollbackQuietly(Connection conn) {
+        if (conn != null) {
+            try {
+                if (!conn.isClosed() && !conn.getAutoCommit()) {
+                    conn.rollback();
+                }
+            } catch (SQLException e) {
+                System.err.println(formatSqlException("DBConnection.rollbackQuietly", e));
+            }
+        }
+    }
+
+    /**
+     * Safely restores the connection's original auto-commit mode after a transaction.
+     *
+     * @param conn               Active JDBC connection
+     * @param originalAutoCommit Previous auto-commit flag
+     */
+    public static void restoreAutoCommitQuietly(Connection conn, boolean originalAutoCommit) {
+        if (conn != null) {
+            try {
+                if (!conn.isClosed()) {
+                    conn.setAutoCommit(originalAutoCommit);
+                }
+            } catch (SQLException e) {
+                System.err.println(formatSqlException("DBConnection.restoreAutoCommitQuietly", e));
             }
         }
     }
