@@ -27,6 +27,7 @@ import java.util.List;
  * - GET  /api/exchanges/{id}               : Retrieve specific exchange details & handover progress
  * - POST /api/exchanges/{id}/confirm-handover : Confirm physical book handover
  * - POST /api/exchanges/{id}/confirm-return   : Confirm physical return of borrowed book (LENDING)
+ * - POST /api/exchanges/{id}/cancel           : Cancel exchange before physical handover
  * ============================================================================
  */
 @WebServlet(name = "ExchangeServlet", urlPatterns = {"/api/exchanges", "/api/exchanges/*"})
@@ -182,6 +183,16 @@ public class ExchangeServlet extends HttpServlet {
                 res.addProperty("success", true);
                 res.addProperty("message", message);
                 res.addProperty("bothConfirmed", bothConfirmed);
+                res.add("exchange", gson.toJsonTree(updated));
+                out.print(gson.toJson(res));
+                return;
+            }
+
+            if ("cancel".equals(action)) {
+                Exchange updated = exchangeService.cancelExchange(exchangeId, currentUser.getId());
+                JsonObject res = new JsonObject();
+                res.addProperty("success", true);
+                res.addProperty("message", "Exchange cancelled and textbook listings restored to AVAILABLE.");
                 res.add("exchange", gson.toJsonTree(updated));
                 out.print(gson.toJson(res));
                 return;

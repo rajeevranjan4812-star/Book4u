@@ -247,8 +247,11 @@ public class ExchangeRequestService {
                 Long exchangeId = exchangeDAO.createExchange(conn, exchange);
                 exchange.setId(exchangeId);
 
-                // 9. Automatically reject other competing pending requests for this book
+                // 9. Automatically reject other competing pending requests for the requested book (and offered book if SWAP)
                 exchangeRequestDAO.cancelOtherPendingRequestsForBook(conn, req.getBookId(), requestId);
+                if ("SWAP".equalsIgnoreCase(req.getExchangeMode()) && req.getOfferedBookId() != null) {
+                    exchangeRequestDAO.cancelOtherPendingRequestsForBook(conn, req.getOfferedBookId(), requestId);
+                }
 
                 conn.commit();
                 return exchangeDAO.findById(conn, exchangeId);
@@ -268,6 +271,9 @@ public class ExchangeRequestService {
     public boolean rejectRequest(Long requestId, Long authenticatedOwnerId, String reason) throws SQLException {
         if (authenticatedOwnerId == null || authenticatedOwnerId <= 0) {
             throw new IllegalArgumentException("Authentication required.");
+        }
+        if (reason != null && reason.trim().length() > 1000) {
+            throw new IllegalArgumentException("Rejection reason cannot exceed 1000 characters.");
         }
 
         ExchangeRequest req = exchangeRequestDAO.findById(requestId);

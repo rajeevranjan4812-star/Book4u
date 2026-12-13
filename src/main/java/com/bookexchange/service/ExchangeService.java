@@ -220,4 +220,53 @@ public class ExchangeService {
             }
         }
     }
+
+    /**
+     * Cancels an agreed exchange before physical handover is completed.
+     * Restores both the requested book and any SWAP offered book back to AVAILABLE.
+     */
+    public Exchange cancelExchange(Long exchangeId, Long studentId) throws SQLException {
+        if (studentId == null || studentId <= 0) {
+            throw new IllegalArgumentException("Authentication required.");
+        }
+        if (exchangeId == null || exchangeId <= 0) {
+            throw new IllegalArgumentException("Exchange ID required.");
+        }
+
+        try (Connection conn = DBConnection.getConnection()) {
+            boolean originalAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+
+            try {
+                Exchange ex = exchangeDAO.findByIdForUpdate(conn, exchangeId);
+                if (ex == null) {
+                    throw new IllegalArgumentException("Exchange record not found.");
+                }
+
+                boolean isOwner = studentId.equals(ex.getOwnerId());
+                boolean isRequester = studentId.equals(ex.getRequesterId());
+                if (!isOwner && !isRequester) {
+                    throw new SecurityException("Unauthorized: You are not a party to this exchange.");
+                }
+
+                if (!"AWAITING_HANDOVER".equalsIgnoreCase(ex.getStatus())) {
+                    throw new IllegalStateException("Only exchanges awaiting handover can be cancelled. Current status: " + ex.getStatus());
+                }
+
+                bookDAO.updateStatus(conn, ex.getBookId(), "AVAILABLE");
+                if (ex.getOfferedBookId() != null) {
+                    bookDAO.updateStatus(conn, ex.getOfferedBookId(), "AVAILABLE");
+                }
+                exchangeDAO.updateStatus(conn, exchangeId, "CANCELLED");
+
+                conn.commit();
+                return exchangeDAO.findById(conn, exchangeId);
+            } catch (Exception e) {
+                DBConnection.rollbackQuietly(conn);
+                throw e;
+            } finally {
+                DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
+            }
+        }
+    }
 }

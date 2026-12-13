@@ -24,6 +24,7 @@ public class TestDatabaseHelper {
         try (Connection conn = DBConnection.getConnection();
              Statement stmt = conn.createStatement()) {
 
+            stmt.execute("DROP TABLE IF EXISTS reviews CASCADE");
             stmt.execute("DROP TABLE IF EXISTS exchanges CASCADE");
             stmt.execute("DROP TABLE IF EXISTS exchange_requests CASCADE");
             stmt.execute("DROP TABLE IF EXISTS books CASCADE");
@@ -118,6 +119,23 @@ public class TestDatabaseHelper {
                 )
             """);
 
+            stmt.execute("""
+                CREATE TABLE reviews (
+                    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                    exchange_id BIGINT NOT NULL,
+                    reviewer_id BIGINT NOT NULL,
+                    reviewee_id BIGINT NOT NULL,
+                    rating INT NOT NULL,
+                    review_text TEXT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    CONSTRAINT fk_reviews_exchange FOREIGN KEY (exchange_id) REFERENCES exchanges(id) ON DELETE CASCADE,
+                    CONSTRAINT fk_reviews_reviewer FOREIGN KEY (reviewer_id) REFERENCES students(id) ON DELETE CASCADE,
+                    CONSTRAINT fk_reviews_reviewee FOREIGN KEY (reviewee_id) REFERENCES students(id) ON DELETE CASCADE,
+                    CONSTRAINT uk_reviews_exchange_reviewer UNIQUE (exchange_id, reviewer_id)
+                )
+            """);
+
             stmt.execute("CREATE INDEX IF NOT EXISTS idx_students_campus ON students(campus_name)");
             stmt.execute("CREATE INDEX IF NOT EXISTS idx_books_author ON books(author)");
             stmt.execute("CREATE INDEX IF NOT EXISTS idx_books_isbn ON books(isbn)");
@@ -142,6 +160,7 @@ public class TestDatabaseHelper {
         try (Connection conn = DBConnection.getConnection();
              Statement stmt = conn.createStatement()) {
             stmt.execute("SET REFERENTIAL_INTEGRITY FALSE");
+            stmt.execute("TRUNCATE TABLE reviews");
             stmt.execute("TRUNCATE TABLE exchanges");
             stmt.execute("TRUNCATE TABLE exchange_requests");
             stmt.execute("TRUNCATE TABLE books");
