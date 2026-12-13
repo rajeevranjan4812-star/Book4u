@@ -74,8 +74,20 @@ public class ExchangeRequestService {
             conn.setAutoCommit(false);
 
             try {
-                // Lock book listing to prevent concurrent duplicate race conditions
-                Book book = bookDAO.findByIdForUpdate(conn, bookId);
+                // Canonical lock ordering prevents AB-BA deadlocks when two students offer each other's books
+                Book book;
+                Book offeredBook = null;
+                if (offeredBookId != null && offeredBookId > 0 && !offeredBookId.equals(bookId)) {
+                    long firstId = Math.min(bookId, offeredBookId);
+                    long secondId = Math.max(bookId, offeredBookId);
+                    Book firstLocked = bookDAO.findByIdForUpdate(conn, firstId);
+                    Book secondLocked = bookDAO.findByIdForUpdate(conn, secondId);
+                    book = bookId.equals(firstId) ? firstLocked : secondLocked;
+                    offeredBook = offeredBookId.equals(firstId) ? firstLocked : secondLocked;
+                } else {
+                    book = bookDAO.findByIdForUpdate(conn, bookId);
+                }
+
                 if (book == null) {
                     throw new IllegalArgumentException("Requested textbook listing not found.");
                 }
@@ -111,7 +123,9 @@ public class ExchangeRequestService {
                         throw new IllegalArgumentException("The offered book cannot be the same as the requested book.");
                     }
 
-                    Book offeredBook = bookDAO.findByIdForUpdate(conn, offeredBookId);
+                    if (offeredBook == null) {
+                        offeredBook = bookDAO.findByIdForUpdate(conn, offeredBookId);
+                    }
                     if (offeredBook == null) {
                         throw new IllegalArgumentException("The offered textbook listing was not found.");
                     }
@@ -159,10 +173,10 @@ public class ExchangeRequestService {
                 return exchangeRequestDAO.findById(conn, requestId);
 
             } catch (Exception e) {
-                conn.rollback();
+                DBConnection.rollbackQuietly(conn);
                 throw e;
             } finally {
-                conn.setAutoCommit(originalAutoCommit);
+                DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
             }
         }
     }
@@ -202,18 +216,31 @@ public class ExchangeRequestService {
                     throw new IllegalStateException("Only pending requests can be accepted. Current status: " + req.getStatus());
                 }
 
-                // 4. Lock requested book and verify availability
-                Book book = bookDAO.findByIdForUpdate(conn, req.getBookId());
+                // 4. Lock requested & offered books in canonical ascending ID order to prevent AB-BA deadlocks
+                Book book;
+                Book offeredBook = null;
+                if ("SWAP".equalsIgnoreCase(req.getExchangeMode()) && req.getOfferedBookId() != null) {
+                    long reqBookId = req.getBookId();
+                    long offBookId = req.getOfferedBookId();
+                    long firstId = Math.min(reqBookId, offBookId);
+                    long secondId = Math.max(reqBookId, offBookId);
+                    Book firstLocked = bookDAO.findByIdForUpdate(conn, firstId);
+                    Book secondLocked = (firstId == secondId) ? firstLocked : bookDAO.findByIdForUpdate(conn, secondId);
+                    book = (reqBookId == firstId) ? firstLocked : secondLocked;
+                    offeredBook = (offBookId == firstId) ? firstLocked : secondLocked;
+                } else {
+                    book = bookDAO.findByIdForUpdate(conn, req.getBookId());
+                }
+
                 if (book == null || !"AVAILABLE".equalsIgnoreCase(book.getStatus())) {
                     throw new IllegalStateException("The requested textbook is no longer available.");
                 }
 
-                // 5. If SWAP, lock offered book and verify availability
+                // 5. If SWAP, verify offered book availability and reserve it
                 if ("SWAP".equalsIgnoreCase(req.getExchangeMode())) {
                     if (req.getOfferedBookId() == null) {
                         throw new IllegalStateException("SWAP request is missing an offered book.");
                     }
-                    Book offeredBook = bookDAO.findByIdForUpdate(conn, req.getOfferedBookId());
                     if (offeredBook == null || !"AVAILABLE".equalsIgnoreCase(offeredBook.getStatus())
                             || !offeredBook.getOwnerId().equals(req.getRequesterId())) {
                         throw new IllegalStateException("The offered textbook is no longer available from the requester.");
@@ -257,59 +284,93 @@ public class ExchangeRequestService {
                 return exchangeDAO.findById(conn, exchangeId);
 
             } catch (Exception e) {
-                conn.rollback();
+                DBConnection.rollbackQuietly(conn);
                 throw e;
             } finally {
-                conn.setAutoCommit(originalAutoCommit);
+                DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
             }
         }
     }
 
     /**
-     * Declines a pending request. Only the book owner may reject.
+     * Declines a pending request transactionally with row-level locking. Only the book owner may reject.
      */
     public boolean rejectRequest(Long requestId, Long authenticatedOwnerId, String reason) throws SQLException {
         if (authenticatedOwnerId == null || authenticatedOwnerId <= 0) {
             throw new IllegalArgumentException("Authentication required.");
         }
+        if (requestId == null || requestId <= 0) {
+            throw new IllegalArgumentException("Request ID is required.");
+        }
         if (reason != null && reason.trim().length() > 1000) {
             throw new IllegalArgumentException("Rejection reason cannot exceed 1000 characters.");
         }
 
-        ExchangeRequest req = exchangeRequestDAO.findById(requestId);
-        if (req == null) {
-            throw new IllegalArgumentException("Exchange request not found.");
-        }
-        if (!authenticatedOwnerId.equals(req.getOwnerId())) {
-            throw new SecurityException("Only the book owner may reject this exchange request.");
-        }
-        if (!"PENDING".equalsIgnoreCase(req.getStatus())) {
-            throw new IllegalStateException("Only pending requests can be rejected. Current status: " + req.getStatus());
-        }
+        try (Connection conn = DBConnection.getConnection()) {
+            boolean originalAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
 
-        return exchangeRequestDAO.updateStatus(requestId, "REJECTED");
+            try {
+                ExchangeRequest req = exchangeRequestDAO.findByIdForUpdate(conn, requestId);
+                if (req == null) {
+                    throw new IllegalArgumentException("Exchange request not found.");
+                }
+                if (!authenticatedOwnerId.equals(req.getOwnerId())) {
+                    throw new SecurityException("Only the book owner may reject this exchange request.");
+                }
+                if (!"PENDING".equalsIgnoreCase(req.getStatus())) {
+                    throw new IllegalStateException("Only pending requests can be rejected. Current status: " + req.getStatus());
+                }
+
+                boolean updated = exchangeRequestDAO.updateStatus(conn, requestId, "REJECTED");
+                conn.commit();
+                return updated;
+            } catch (Exception e) {
+                DBConnection.rollbackQuietly(conn);
+                throw e;
+            } finally {
+                DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
+            }
+        }
     }
 
     /**
-     * Cancels a pending request. Only the student who submitted the request may cancel.
+     * Cancels a pending request transactionally with row-level locking. Only the requester may cancel.
      */
     public boolean cancelRequest(Long requestId, Long authenticatedRequesterId) throws SQLException {
         if (authenticatedRequesterId == null || authenticatedRequesterId <= 0) {
             throw new IllegalArgumentException("Authentication required.");
         }
-
-        ExchangeRequest req = exchangeRequestDAO.findById(requestId);
-        if (req == null) {
-            throw new IllegalArgumentException("Exchange request not found.");
-        }
-        if (!authenticatedRequesterId.equals(req.getRequesterId())) {
-            throw new SecurityException("Only the requester may cancel their pending request.");
-        }
-        if (!"PENDING".equalsIgnoreCase(req.getStatus())) {
-            throw new IllegalStateException("Only pending requests can be cancelled. Current status: " + req.getStatus());
+        if (requestId == null || requestId <= 0) {
+            throw new IllegalArgumentException("Request ID is required.");
         }
 
-        return exchangeRequestDAO.updateStatus(requestId, "CANCELLED");
+        try (Connection conn = DBConnection.getConnection()) {
+            boolean originalAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+
+            try {
+                ExchangeRequest req = exchangeRequestDAO.findByIdForUpdate(conn, requestId);
+                if (req == null) {
+                    throw new IllegalArgumentException("Exchange request not found.");
+                }
+                if (!authenticatedRequesterId.equals(req.getRequesterId())) {
+                    throw new SecurityException("Only the requester may cancel their pending request.");
+                }
+                if (!"PENDING".equalsIgnoreCase(req.getStatus())) {
+                    throw new IllegalStateException("Only pending requests can be cancelled. Current status: " + req.getStatus());
+                }
+
+                boolean updated = exchangeRequestDAO.updateStatus(conn, requestId, "CANCELLED");
+                conn.commit();
+                return updated;
+            } catch (Exception e) {
+                DBConnection.rollbackQuietly(conn);
+                throw e;
+            } finally {
+                DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
+            }
+        }
     }
 
     /**

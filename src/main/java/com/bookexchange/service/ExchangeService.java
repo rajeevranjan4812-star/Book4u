@@ -150,10 +150,10 @@ public class ExchangeService {
                 return exchangeDAO.findById(conn, exchangeId);
 
             } catch (Exception e) {
-                conn.rollback();
+                DBConnection.rollbackQuietly(conn);
                 throw e;
             } finally {
-                conn.setAutoCommit(originalAutoCommit);
+                DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
             }
         }
     }
@@ -213,10 +213,10 @@ public class ExchangeService {
                 return exchangeDAO.findById(conn, exchangeId);
 
             } catch (Exception e) {
-                conn.rollback();
+                DBConnection.rollbackQuietly(conn);
                 throw e;
             } finally {
-                conn.setAutoCommit(originalAutoCommit);
+                DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
             }
         }
     }

@@ -321,6 +321,36 @@ public class BookService {
             throw new IllegalArgumentException("Authentication required to delete a book listing.");
         }
 
+        // Use transactional row-level lock when backed by real JDBC BookDAO
+        if (bookDAO.getClass() == BookDAO.class) {
+            try (java.sql.Connection conn = com.bookexchange.config.DBConnection.getConnection()) {
+                boolean originalAutoCommit = conn.getAutoCommit();
+                conn.setAutoCommit(false);
+                try {
+                    Book existing = bookDAO.findByIdForUpdate(conn, bookId);
+                    if (existing == null) {
+                        throw new IllegalArgumentException("Book listing not found with ID: " + bookId);
+                    }
+                    if (!existing.getOwnerId().equals(authenticatedOwnerId)) {
+                        throw new SecurityException("Unauthorized: You can only delete books listed by your own account.");
+                    }
+                    if ("RESERVED".equalsIgnoreCase(existing.getStatus())
+                            || "ON_LOAN".equalsIgnoreCase(existing.getStatus())
+                            || bookDAO.isBookInActiveExchange(conn, bookId)) {
+                        throw new IllegalStateException("Cannot delete book: This textbook is currently involved in an active or accepted exchange.");
+                    }
+                    boolean deleted = bookDAO.delete(conn, bookId, authenticatedOwnerId);
+                    conn.commit();
+                    return deleted;
+                } catch (Exception e) {
+                    com.bookexchange.config.DBConnection.rollbackQuietly(conn);
+                    throw e;
+                } finally {
+                    com.bookexchange.config.DBConnection.restoreAutoCommitQuietly(conn, originalAutoCommit);
+                }
+            }
+        }
+
         Book existing = bookDAO.findById(bookId);
         if (existing == null) {
             throw new IllegalArgumentException("Book listing not found with ID: " + bookId);

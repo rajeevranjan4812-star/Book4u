@@ -627,4 +627,103 @@ public class ConcurrencyAndSecurityTest {
         );
         assertTrue(unavailEx.getMessage().contains("not accepting requests"));
     }
+
+    @Test
+    @DisplayName("Concurrency 4: Opposite-direction SWAP requests execute concurrently without AB-BA deadlock")
+    void testOppositeSwapRequestsDoNotDeadlock() throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch startGate = new CountDownLatch(1);
+        CountDownLatch endGate = new CountDownLatch(2);
+        List<Throwable> errors = Collections.synchronizedList(new ArrayList<>());
+
+        executor.submit(() -> {
+            try {
+                startGate.await();
+                requestService.createRequest(STUDENT_REQUESTER_1, BOOK_AVAILABLE_ID, "SWAP", BOOK_OFFERED_BY_R1, null, "R1 -> Owner", "Lib");
+            } catch (Throwable t) {
+                errors.add(t);
+            } finally {
+                endGate.countDown();
+            }
+        });
+
+        executor.submit(() -> {
+            try {
+                startGate.await();
+                requestService.createRequest(STUDENT_OWNER, BOOK_OFFERED_BY_R1, "SWAP", BOOK_AVAILABLE_ID, null, "Owner -> R1", "Lib");
+            } catch (Throwable t) {
+                errors.add(t);
+            } finally {
+                endGate.countDown();
+            }
+        });
+
+        startGate.countDown();
+        assertTrue(endGate.await(5, TimeUnit.SECONDS), "Opposite SWAP requests must finish promptly without deadlock");
+        executor.shutdown();
+        assertTrue(errors.isEmpty(), "Both opposite requests should succeed without deadlock: " + errors);
+    }
+
+    @Test
+    @DisplayName("Concurrency 5: Concurrent acceptRequest vs rejectRequest yields exactly one winner")
+    void testConcurrentAcceptVsRejectRace() throws Exception {
+        ExchangeRequest req = requestService.createRequest(
+                STUDENT_REQUESTER_1, BOOK_AVAILABLE_ID, "SWAP", BOOK_OFFERED_BY_R1, null, "Swap", "Library"
+        );
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch startGate = new CountDownLatch(1);
+        CountDownLatch endGate = new CountDownLatch(2);
+        AtomicInteger wins = new AtomicInteger(0);
+        AtomicInteger conflicts = new AtomicInteger(0);
+
+        executor.submit(() -> {
+            try {
+                startGate.await();
+                requestService.acceptRequest(req.getId(), STUDENT_OWNER, "Library", "Accepted");
+                wins.incrementAndGet();
+            } catch (IllegalStateException e) {
+                conflicts.incrementAndGet();
+            } catch (Throwable t) {
+                fail("Unexpected error: " + t.getMessage());
+            } finally {
+                endGate.countDown();
+            }
+        });
+
+        executor.submit(() -> {
+            try {
+                startGate.await();
+                requestService.rejectRequest(req.getId(), STUDENT_OWNER, "Declined");
+                wins.incrementAndGet();
+            } catch (IllegalStateException e) {
+                conflicts.incrementAndGet();
+            } catch (Throwable t) {
+                fail("Unexpected error: " + t.getMessage());
+            } finally {
+                endGate.countDown();
+            }
+        });
+
+        startGate.countDown();
+        assertTrue(endGate.await(5, TimeUnit.SECONDS));
+        executor.shutdown();
+
+        assertEquals(1, wins.get(), "Exactly one of accept or reject must succeed");
+        assertEquals(1, conflicts.get(), "The losing concurrent action must receive IllegalStateException");
+    }
+
+    @Test
+    @DisplayName("Integrity: BookService prevents deleting an offered SWAP book in an active/awaiting-handover exchange")
+    void testDeleteBlockedForOfferedBookInExchange() throws SQLException {
+        ExchangeRequest req = requestService.createRequest(
+                STUDENT_REQUESTER_1, BOOK_AVAILABLE_ID, "SWAP", BOOK_OFFERED_BY_R1, null, "Swap", "Library"
+        );
+        requestService.acceptRequest(req.getId(), STUDENT_OWNER, "Library", "Accepted");
+
+        BookService realBookService = new BookService(bookDAO);
+        assertThrows(IllegalStateException.class, () ->
+                realBookService.deleteBookListing(BOOK_OFFERED_BY_R1, STUDENT_REQUESTER_1)
+        );
+    }
 }

@@ -652,9 +652,11 @@ public class BookDAO {
      * existence query.
      */
     public boolean isBookInActiveExchange(Connection conn, Long bookId) throws SQLException {
-        String sql = "SELECT 1 FROM exchanges WHERE book_id = ? AND status IN ('ACTIVE', 'COMPLETED') LIMIT 1";
+        String sql = "SELECT 1 FROM exchanges WHERE (book_id = ? OR offered_book_id = ?) " +
+                "AND status IN ('AWAITING_HANDOVER', 'ACTIVE', 'OVERDUE', 'COMPLETED') LIMIT 1";
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, bookId);
+            stmt.setLong(2, bookId);
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next();
             }

@@ -458,6 +458,11 @@ public class ExchangeRequestServiceTest {
         }
 
         @Override
+        public ExchangeRequest findByIdForUpdate(Connection conn, Long id) {
+            return findById(id);
+        }
+
+        @Override
         public int countPendingRequests(Long bookId, Long requesterId) {
             return (int) requests.values().stream()
                     .filter(r -> r.getBookId().equals(bookId) && r.getRequesterId().equals(requesterId) && "PENDING".equalsIgnoreCase(r.getStatus()))
