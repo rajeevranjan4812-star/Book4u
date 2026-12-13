@@ -59,7 +59,7 @@ public class ReviewServlet extends HttpServlet {
         String exchangeIdParam = req.getParameter("exchangeId");
         String studentIdParam = req.getParameter("studentId");
 
-        try (PrintWriter out = resp.getWriter()) {
+        try {
             if (exchangeIdParam != null && !exchangeIdParam.isBlank()) {
                 if (!ValidationUtil.isValidPositiveId(exchangeIdParam)) {
                     sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid numeric exchangeId.");
@@ -70,7 +70,7 @@ public class ReviewServlet extends HttpServlet {
                 res.addProperty("success", true);
                 res.add("reviews", gson.toJsonTree(reviews));
                 res.addProperty("count", reviews.size());
-                out.print(gson.toJson(res));
+                sendJson(resp, HttpServletResponse.SC_OK, res);
                 return;
             }
 
@@ -84,7 +84,7 @@ public class ReviewServlet extends HttpServlet {
                 res.addProperty("success", true);
                 res.add("reviews", gson.toJsonTree(reviews));
                 res.addProperty("count", reviews.size());
-                out.print(gson.toJson(res));
+                sendJson(resp, HttpServletResponse.SC_OK, res);
                 return;
             }
 
@@ -155,14 +155,13 @@ public class ReviewServlet extends HttpServlet {
         String reviewText = (payload.has("reviewText") && !payload.get("reviewText").isJsonNull())
                 ? payload.get("reviewText").getAsString() : null;
 
-        try (PrintWriter out = resp.getWriter()) {
+        try {
             Review created = reviewService.submitReview(currentUser.getId(), exchangeId, rating, reviewText);
-            resp.setStatus(HttpServletResponse.SC_CREATED);
             JsonObject res = new JsonObject();
             res.addProperty("success", true);
             res.addProperty("message", "Peer review submitted successfully!");
             res.add("review", gson.toJsonTree(created));
-            out.print(gson.toJson(res));
+            sendJson(resp, HttpServletResponse.SC_CREATED, res);
         } catch (IllegalArgumentException e) {
             sendError(resp, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         } catch (IllegalStateException e) {
@@ -184,12 +183,16 @@ public class ReviewServlet extends HttpServlet {
     }
 
     private void sendError(HttpServletResponse resp, int statusCode, String message) throws IOException {
-        resp.setStatus(statusCode);
         JsonObject err = new JsonObject();
         err.addProperty("success", false);
         err.addProperty("error", message);
+        sendJson(resp, statusCode, err);
+    }
+
+    private void sendJson(HttpServletResponse resp, int statusCode, JsonObject body) throws IOException {
+        resp.setStatus(statusCode);
         try (PrintWriter out = resp.getWriter()) {
-            out.print(gson.toJson(err));
+            out.print(gson.toJson(body));
         }
     }
 }
