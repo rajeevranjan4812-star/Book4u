@@ -142,8 +142,17 @@ public class UserServlet extends HttpServlet {
                     ? json.get("password").getAsString() : "";
             String department = json.has("department") && !json.get("department").isJsonNull()
                     ? json.get("department").getAsString().trim() : "General";
-            int semester = json.has("semester") && !json.get("semester").isJsonNull()
-                    ? json.get("semester").getAsInt() : 1;
+            int semester = 1;
+            if (json.has("semester") && !json.get("semester").isJsonNull()) {
+                try {
+                    semester = json.get("semester").getAsInt();
+                } catch (Exception e) {
+                    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    JsonObject err = createErrorJson("Invalid numeric format for semester.");
+                    out.print(gson.toJson(err));
+                    return;
+                }
+            }
             String campus = json.has("campusName") && !json.get("campusName").isJsonNull()
                     ? json.get("campusName").getAsString().trim() : "Main Campus";
 

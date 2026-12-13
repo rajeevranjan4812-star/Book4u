@@ -396,6 +396,9 @@ public class BookServlet extends HttpServlet {
         } catch (SecurityException e) {
             resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
             sendError(resp, e.getMessage());
+        } catch (IllegalStateException e) {
+            resp.setStatus(HttpServletResponse.SC_CONFLICT);
+            sendError(resp, e.getMessage());
         } catch (IllegalArgumentException e) {
             if (e.getMessage() != null && e.getMessage().toLowerCase(Locale.ROOT).contains("not found")) {
                 resp.setStatus(HttpServletResponse.SC_NOT_FOUND);

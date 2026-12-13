@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 public class ValidationUtil {
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
-            "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$"
+            "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,24}$"
     );
 
     private static final Pattern PHONE_PATTERN = Pattern.compile(
@@ -275,5 +275,19 @@ public class ValidationUtil {
      */
     public static boolean isValidHandoverLocation(String location) {
         return location == null || location.trim().length() <= 255;
+    }
+
+    /**
+     * Validates exchange request message (optional, max 2000 characters).
+     */
+    public static boolean isValidRequestMessage(String message) {
+        return message == null || message.trim().length() <= 2000;
+    }
+
+    /**
+     * Validates handover notes (optional, max 2000 characters).
+     */
+    public static boolean isValidHandoverNotes(String notes) {
+        return notes == null || notes.trim().length() <= 2000;
     }
 }

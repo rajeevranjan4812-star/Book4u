@@ -62,6 +62,12 @@ public class ExchangeRequestService {
         if (bookId == null || bookId <= 0) {
             throw new IllegalArgumentException("Target book ID is required.");
         }
+        if (!com.bookexchange.util.ValidationUtil.isValidRequestMessage(requestMessage)) {
+            throw new IllegalArgumentException("Request message cannot exceed 2000 characters.");
+        }
+        if (!com.bookexchange.util.ValidationUtil.isValidHandoverLocation(handoverLocation)) {
+            throw new IllegalArgumentException("Handover location cannot exceed 255 characters.");
+        }
 
         try (Connection conn = DBConnection.getConnection()) {
             boolean originalAutoCommit = conn.getAutoCommit();

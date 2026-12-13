@@ -290,6 +290,37 @@ public class BookServiceTest {
         assertTrue(ex.getMessage().contains("active or accepted exchange"));
     }
 
+    @Test
+    @DisplayName("Scenario 17: Clear mode-inapplicable fields and block manual status override of ON_LOAN book")
+    void testModeCleanupAndLockedStatusIntegrity() throws SQLException {
+        Book giveawayUpdate = new Book();
+        giveawayUpdate.setId(101L);
+        giveawayUpdate.setTitle("Clean Code");
+        giveawayUpdate.setAuthor("Robert C. Martin");
+        giveawayUpdate.setSubject("Software Engineering");
+        giveawayUpdate.setSharingMode("GIVEAWAY");
+        giveawayUpdate.setLendingMaxDurationDays(30);
+        giveawayUpdate.setSwapPreferences("Should be cleared");
+
+        assertTrue(bookService.updateBookListing(giveawayUpdate, STUDENT_A_ID));
+        Book saved = bookService.getBookById(101L);
+        assertNull(saved.getLendingMaxDurationDays(), "GIVEAWAY must clear lending duration");
+        assertNull(saved.getSwapPreferences(), "GIVEAWAY must clear swap preferences");
+
+        Book invalidStatusUpdate = new Book();
+        invalidStatusUpdate.setId(103L); // ON_LOAN book owned by STUDENT_B_ID
+        invalidStatusUpdate.setTitle("Operating Systems");
+        invalidStatusUpdate.setAuthor("Silberschatz");
+        invalidStatusUpdate.setSubject("OS");
+        invalidStatusUpdate.setSharingMode("LENDING");
+        invalidStatusUpdate.setLendingMaxDurationDays(14);
+        invalidStatusUpdate.setStatus("AVAILABLE");
+
+        assertThrows(IllegalStateException.class, () ->
+                bookService.updateBookListing(invalidStatusUpdate, STUDENT_B_ID)
+        );
+    }
+
     // ========================================================================
     // In-Memory Test DAO Mock to isolate BookService tests
     // ========================================================================

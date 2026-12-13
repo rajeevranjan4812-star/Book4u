@@ -254,9 +254,21 @@ public class BookService {
         // Preserve owner ID
         book.setOwnerId(authenticatedOwnerId);
 
-        // If status was not provided in update, retain existing
+        // If status was not provided in update, retain existing; otherwise validate status transitions
         if (!ValidationUtil.isNotEmpty(book.getStatus())) {
             book.setStatus(existing.getStatus());
+        } else {
+            String normalizedStatus = book.getStatus().trim().toUpperCase(java.util.Locale.ROOT);
+            if (!ValidationUtil.isValidBookStatus(normalizedStatus)) {
+                throw new IllegalArgumentException("Invalid book status: " + book.getStatus()
+                        + ". Allowed: AVAILABLE, RESERVED, ON_LOAN, UNAVAILABLE.");
+            }
+            if (("RESERVED".equalsIgnoreCase(existing.getStatus()) || "ON_LOAN".equalsIgnoreCase(existing.getStatus()))
+                    && !normalizedStatus.equalsIgnoreCase(existing.getStatus())) {
+                throw new IllegalStateException("Cannot manually change book status while listing is "
+                        + existing.getStatus() + ".");
+            }
+            book.setStatus(normalizedStatus);
         }
 
         return bookDAO.update(book, authenticatedOwnerId);
@@ -414,7 +426,7 @@ public class BookService {
         }
         book.setSharingMode(book.getSharingMode().trim().toUpperCase(java.util.Locale.ROOT));
 
-        // Validate lending mode rules
+        // Validate lending mode rules and clear mode-inapplicable fields
         if ("LENDING".equals(book.getSharingMode())) {
             if (book.getLendingMaxDurationDays() == null || book.getLendingMaxDurationDays() <= 0) {
                 throw new IllegalArgumentException("Lending mode requires a maximum duration greater than 0 days (e.g. 15, 30, 60 days).");
@@ -422,6 +434,13 @@ public class BookService {
             if (book.getLendingMaxDurationDays() > 180) {
                 throw new IllegalArgumentException("Lending duration cannot exceed 180 days (one academic semester).");
             }
+            book.setSwapPreferences(null);
+        } else if ("SWAP".equals(book.getSharingMode())) {
+            book.setLendingMaxDurationDays(null);
+        } else {
+            // GIVEAWAY: neither lending duration nor swap preferences apply
+            book.setLendingMaxDurationDays(null);
+            book.setSwapPreferences(null);
         }
     }
 }

@@ -614,4 +614,21 @@ class ServletValidationTest {
         JsonObject json = gson.fromJson(holder.out.toString(), JsonObject.class);
         assertTrue(json.has("error"));
     }
+
+    @Test
+    @DisplayName("UserServlet: POST with non-numeric semester returns HTTP 400")
+    void testUserServletPostInvalidSemester() throws Exception {
+        UserServlet servlet = new UserServlet();
+        ResponseHolder holder = new ResponseHolder();
+        String body = "{\"universityId\":\"U2024CS099\",\"fullName\":\"Test User\",\"email\":\"test@campus.edu\",\"password\":\"pass123\",\"semester\":\"abc\"}";
+        HttpServletRequest req = createMockRequest("POST", null, null, body, null);
+        HttpServletResponse resp = createMockResponse(holder);
+
+        servlet.doPost(req, resp);
+
+        assertEquals(400, holder.status);
+        JsonObject json = gson.fromJson(holder.out.toString(), JsonObject.class);
+        assertFalse(json.get("success").getAsBoolean());
+        assertTrue(json.get("error").getAsString().contains("semester"));
+    }
 }

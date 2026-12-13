@@ -30,6 +30,7 @@ class ValidationUtilTest {
         assertTrue(ValidationUtil.isValidEmail("student@campus.edu"));
         assertTrue(ValidationUtil.isValidEmail("john.doe@university.ac.in"));
         assertTrue(ValidationUtil.isValidEmail("user123@example.com"));
+        assertTrue(ValidationUtil.isValidEmail("dean@science.university"));
 
         assertFalse(ValidationUtil.isValidEmail(null));
         assertFalse(ValidationUtil.isValidEmail(""));
@@ -303,5 +304,13 @@ class ValidationUtilTest {
         assertTrue(ValidationUtil.isValidHandoverLocation("L".repeat(255)));
 
         assertFalse(ValidationUtil.isValidHandoverLocation("L".repeat(256)));
+
+        assertTrue(ValidationUtil.isValidRequestMessage(null));
+        assertTrue(ValidationUtil.isValidRequestMessage("Requesting for CS301"));
+        assertFalse(ValidationUtil.isValidRequestMessage("M".repeat(2001)));
+
+        assertTrue(ValidationUtil.isValidHandoverNotes(null));
+        assertTrue(ValidationUtil.isValidHandoverNotes("Meet at library lobby"));
+        assertFalse(ValidationUtil.isValidHandoverNotes("N".repeat(2001)));
     }
 }
