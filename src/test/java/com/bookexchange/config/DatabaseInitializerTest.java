@@ -266,4 +266,18 @@ public class DatabaseInitializerTest {
         assertEquals(DatabaseInitializer.SchemaState.INCOMPATIBLE, state);
         assertTrue(DatabaseInitializer.getSchemaDiagnostic().contains("subject"));
     }
+
+    @Test
+    @DisplayName("Local development mode: contextInitialized enters DEGRADED state without crashing container on DB failure")
+    void testContextInitializedDegradedInLocalMode() {
+        try {
+            DBConnection.setTestConfig("jdbc:h2:mem:nonexistent_init_check;IFEXISTS=TRUE", "sa", "", "org.h2.Driver");
+            DatabaseInitializer initializer = new DatabaseInitializer();
+            assertDoesNotThrow(() -> initializer.contextInitialized(null));
+            assertEquals(DatabaseInitializer.SchemaState.UNAVAILABLE, DatabaseInitializer.getSchemaState());
+            assertTrue(DatabaseInitializer.isSchemaBlocked());
+        } finally {
+            DBConnection.resetConfig();
+        }
+    }
 }
