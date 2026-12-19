@@ -9,9 +9,9 @@
 [![Connectivity](https://img.shields.io/badge/Connectivity-Core%20JDBC-green.svg)](#)
 [![Frontend](https://img.shields.io/badge/Frontend-HTML5%20%7C%20CSS3%20%7C%20JS-red.svg)](#)
 [![Build](https://img.shields.io/badge/Build-Maven%203.x-purple.svg)](#)
-[![Render](https://img.shields.io/badge/Deploy-Render%20Docker-46E3B7?logo=render&logoColor=white)](#cloud-deployment-on-render-free-tier)
+[![Render](https://img.shields.io/badge/Render-Live%20Demo-46E3B7?logo=render&logoColor=white)](https://book4u-8c61.onrender.com)
 
-> **Cloud Deployment Target:** Render (`render.yaml` + `Dockerfile`) paired with external MySQL 8 (e.g., Alwaysdata / TiDB Cloud)
+> **Live Web Application (Render + TiDB Cloud):** [https://book4u-8c61.onrender.com](https://book4u-8c61.onrender.com)
 
 ---
 
