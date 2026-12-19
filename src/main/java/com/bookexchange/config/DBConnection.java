@@ -107,10 +107,12 @@ public class DBConnection {
     }
 
     /**
-     * Checks if current runtime is a production environment (Railway / Cloud container).
+     * Checks if current runtime is a production environment (Render / Railway / Cloud container).
      */
     public static boolean isProductionEnvironment() {
-        return System.getenv("RAILWAY_ENVIRONMENT") != null
+        return System.getenv("RENDER") != null
+                || System.getenv("RENDER_SERVICE_ID") != null
+                || System.getenv("RAILWAY_ENVIRONMENT") != null
                 || System.getenv("RAILWAY_PROJECT_ID") != null
                 || "production".equalsIgnoreCase(System.getenv("APP_ENV"))
                 || "production".equalsIgnoreCase(System.getenv("ENVIRONMENT"));
@@ -405,7 +407,7 @@ public class DBConnection {
             // Priority 2: Local Development Files (Localhost only)
             // ================================================================
             if (isProductionEnvironment()) {
-                configurationError = "Missing required Railway database environment variables (MYSQLHOST, MYSQL_URL, DATABASE_URL, etc.). Insecure localhost fallback is disabled in production.";
+                configurationError = "Missing required cloud database environment variables (DB_URL, MYSQL_URL, DATABASE_URL, MYSQLHOST, etc.). Insecure localhost fallback is disabled in production.";
                 System.err.println("[DBConnection] CRITICAL: " + configurationError);
                 return;
             }

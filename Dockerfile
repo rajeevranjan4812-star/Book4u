@@ -1,6 +1,6 @@
 # ===================================================================
 # Dockerfile for Book4u (Student Peer-to-Peer Book Exchange System)
-# Multi-stage production build for Railway / Cloud Deployment
+# Multi-stage production build for Render / Railway / Cloud Deployment
 # Base: Eclipse Temurin Java 21 LTS + Apache Tomcat 10.1
 # ===================================================================
 
@@ -25,8 +25,11 @@ RUN rm -rf /usr/local/tomcat/webapps/*
 # Deploy Book4u as the ROOT application so it serves directly from /
 COPY --from=build /app/target/Book4u.war /usr/local/tomcat/webapps/ROOT.war
 
-# Expose standard port (dynamically overridden by Railway via $PORT)
+# Safe JVM heap bounds for 512 MB cloud containers (e.g., Render free tier)
+ENV CATALINA_OPTS="-Xms128m -Xmx320m"
+
+# Expose standard port (dynamically overridden by cloud host via $PORT)
 EXPOSE 8080
 
-# Dynamically configure server.xml with Railway's $PORT at runtime, then start Tomcat
+# Dynamically configure server.xml with cloud provider's $PORT at runtime, then start Tomcat
 CMD ["sh", "-c", "sed -i \"s/port=\\\"8080\\\"/port=\\\"${PORT:-8080}\\\"/g\" /usr/local/tomcat/conf/server.xml && exec catalina.sh run"]

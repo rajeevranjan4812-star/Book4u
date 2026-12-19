@@ -9,9 +9,9 @@
 [![Connectivity](https://img.shields.io/badge/Connectivity-Core%20JDBC-green.svg)](#)
 [![Frontend](https://img.shields.io/badge/Frontend-HTML5%20%7C%20CSS3%20%7C%20JS-red.svg)](#)
 [![Build](https://img.shields.io/badge/Build-Maven%203.x-purple.svg)](#)
-[![Railway](https://img.shields.io/badge/Railway-Live%20Demo-0B0D0E?logo=railway&logoColor=white)](https://book4u-web-production.up.railway.app)
+[![Render](https://img.shields.io/badge/Deploy-Render%20Docker-46E3B7?logo=render&logoColor=white)](#cloud-deployment-on-render-free-tier)
 
-> **Live Web Application:** [https://book4u-web-production.up.railway.app](https://book4u-web-production.up.railway.app)
+> **Cloud Deployment Target:** Render (`render.yaml` + `Dockerfile`) paired with external MySQL 8 (e.g., Alwaysdata / TiDB Cloud)
 
 ---
 
@@ -66,7 +66,7 @@ Book4u/
 ├── pom.xml                                        # Maven configuration (WAR + console profile)
 ├── mvnw / mvnw.cmd                                # Cross-platform Maven Wrapper
 ├── start-server.bat                               # Windows one-click Embedded Tomcat launcher
-├── Dockerfile / railway.json                      # Multi-stage container & Railway deployment
+├── Dockerfile / render.yaml                       # Multi-stage container & Render free-tier Blueprint
 │
 ├── database/
 │   ├── book_exchange_db.sql                       # Full local schema DDL & seed data
@@ -175,6 +175,15 @@ Open **`http://localhost:8080/Book4u/`** (or `http://localhost:8080/`) in your b
 .\mvnw.cmd clean package
 # Deploy target/Book4u.war into <TOMCAT_HOME>/webapps/
 ```
+
+### Cloud Deployment on Render (Free Tier)
+
+Book4u deploys as a single Docker container (`Dockerfile` + `render.yaml`) on Render's free Web Service plan. Because Render does not bundle free managed MySQL, pair it with a free external MySQL database (e.g., **Alwaysdata** or **TiDB Cloud Starter**):
+
+1. Create a free MySQL database and copy your JDBC connection details.
+2. In Render, choose **New + -> Blueprint** (or **New + -> Web Service** with Docker runtime) pointing to `render.yaml`.
+3. Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` in Render Environment Variables (`APP_ENV=production` and `CATALINA_OPTS=-Xms128m -Xmx320m` are configured in `render.yaml`).
+4. Verify `/api/health/ready` returns `UP` (`DatabaseInitializer` automatically initializes empty databases using `schema_init.sql`).
 
 ---
 

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: book4u
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CATALINA_OPTS
+        value: -Xms128m -Xmx320m
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

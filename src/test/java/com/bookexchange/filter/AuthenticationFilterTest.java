@@ -124,6 +124,21 @@ public class AuthenticationFilterTest {
         );
         assertTrue(filter.isAllowedOrigin(reqRailway));
 
+        // Same-origin Render deployment request (must be allowed)
+        HttpServletRequest reqRenderSameOrigin = createMockRequestWithOrigin(
+                "https://book4u.onrender.com",
+                "book4u.onrender.com"
+        );
+        assertTrue(filter.isAllowedOrigin(reqRenderSameOrigin));
+
+        // Cross-tenant Render origin attempt targeting our Render host (must be rejected)
+        HttpServletRequest reqRenderCrossTenant = createMockRequestWithOrigin(
+                "https://malicious-attacker.onrender.com",
+                "book4u.onrender.com"
+        );
+        assertFalse(filter.isAllowedOrigin(reqRenderCrossTenant),
+                "Cross-tenant Render subdomain must be rejected by CSRF protection");
+
         // Malicious cross-site origin attempt
         HttpServletRequest reqMalicious = createMockRequestWithOrigin(
                 "https://malicious-attacker.evil.com",
