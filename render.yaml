@@ -3,6 +3,7 @@ services:
     name: book4u
     runtime: docker
     dockerfilePath: ./Dockerfile
+    region: singapore
     plan: free
     healthCheckPath: /api/health/live
     envVars:
