@@ -31,5 +31,5 @@ ENV CATALINA_OPTS="-Xms128m -Xmx320m"
 # Expose standard port (dynamically overridden by cloud host via $PORT)
 EXPOSE 8080
 
-# Dynamically configure server.xml with cloud provider's $PORT at runtime, then start Tomcat
-CMD ["sh", "-c", "sed -i \"s/port=\\\"8080\\\"/port=\\\"${PORT:-8080}\\\"/g\" /usr/local/tomcat/conf/server.xml && exec catalina.sh run"]
+# Dynamically configure server.xml with cloud provider's $PORT at runtime (and disable shutdown port 8005), then start Tomcat
+CMD ["sh", "-c", "sed -i -e \"s/port=\\\"8080\\\"/port=\\\"${PORT:-8080}\\\"/g\" -e 's/port=\"8005\"/port=\"-1\"/g' /usr/local/tomcat/conf/server.xml && exec catalina.sh run"]

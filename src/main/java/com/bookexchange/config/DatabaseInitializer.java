@@ -91,24 +91,14 @@ public class DatabaseInitializer implements ServletContextListener {
             lastDiagnosticMessage = "Unable to connect to database during application startup: " + e.getMessage();
             String fatalError = "CRITICAL: Database connection failed during startup: " + e.getMessage();
             System.err.println("[DatabaseInitializer] " + fatalError);
-            if (DBConnection.isProductionEnvironment()) {
-                throw new IllegalStateException(fatalError, e);
-            } else {
-                System.err.println("[DatabaseInitializer] Local development mode: Server starting in DEGRADED status (Database DISCONNECTED).");
-                System.err.println("[DatabaseInitializer] Static assets and UI remain accessible at http://localhost:8080/Book4u/");
-                System.err.println("[DatabaseInitializer] Configure credentials in db.properties or db.properties.local to enable database features.");
-            }
+            System.err.println("[DatabaseInitializer] Server starting in DEGRADED status (Database DISCONNECTED). Check /api/health/ready for diagnostics.");
         } catch (IllegalStateException e) {
             if (currentSchemaState == SchemaState.FULLY_INITIALIZED || currentSchemaState == SchemaState.EMPTY) {
                 currentSchemaState = SchemaState.INCOMPATIBLE;
             }
             lastDiagnosticMessage = e.getMessage();
             System.err.println("[DatabaseInitializer] " + e.getMessage());
-            if (DBConnection.isProductionEnvironment()) {
-                throw e;
-            } else {
-                System.err.println("[DatabaseInitializer] Local development mode: Server starting in DEGRADED status (Schema check failed).");
-            }
+            System.err.println("[DatabaseInitializer] Server starting in DEGRADED status (Schema check failed). Check /api/health/ready for diagnostics.");
         }
     }
 

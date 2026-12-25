@@ -48,7 +48,7 @@ public class DBConnection {
     // Static initialization block
     static {
         if (DriverManager.getLoginTimeout() <= 0) {
-            DriverManager.setLoginTimeout(5);
+            DriverManager.setLoginTimeout(15);
         }
         loadProperties();
         loadDriver();
@@ -459,7 +459,11 @@ public class DBConnection {
 
         // Ensure cloud URL has necessary MySQL connection flags if query is empty
         if (url != null && !url.isBlank() && !url.contains("?")) {
-            url += "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+            if (isProductionEnvironment()) {
+                url += "?sslMode=PREFERRED&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+            } else {
+                url += "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+            }
         }
 
         // ====================================================================
